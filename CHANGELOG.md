@@ -8,6 +8,50 @@ Les chiffres de version « V… » sont ceux des fichiers du dépôt (`js/patche
 
 ---
 
+## Mercredi 16 décembre 2026
+
+### 🧭 V68 — Menus lisibles : tuiles nommées, étiquettes, QR dans la salle d'attente
+- **🧰 Menu en grosses tuiles nommées** (Jouer · Salle et amis · Réglages et outils) qui reprennent tous les boutons de la colonne de droite et ajoutent : 🎲 Thème au hasard, 📋 Copier le code, 🔗 Copier le lien, 🔠 / 🔡 taille du texte, 🏷️ Nommer les boutons, 🔄 Recharger le jeu.
+- **🏷️ Étiquettes** sur les boutons ronds de droite (9 s à la première visite, puis dans le menu).
+- **📱 QR code visible directement dans la salle d'attente** + gros bouton « 🧰 Menu » sur l'accueil.
+- **🐛 Colonne de droite** : sur un écran court elle se coupait en deux colonnes par-dessus le titre ; les boutons rétrécissent maintenant.
+- Tests : `tests/e2e/v67.e2e.js` passe à 55 vérifications.
+
+### 💻 V67 — Questions sur les logiciels, QR code et nouveau menu « Plus » dans les menus de droite
+- **11 nouveaux thèmes (388 questions)** : Wireshark, Excel, PowerPoint, Canva, YouTube, Word, logiciels célèbres, photo / vidéo / audio, outils de cybersécurité, Windows / macOS / Linux, Gmail / Google / Microsoft 365 (fichiers `js/data/bank/211…221`). La grille de thèmes passe de 232 à 243.
+- **📱 QR code dans les menus de droite** : QR du lien de la salle avec le code, copier / partager, **grand écran** pour projeter ; petit QR aussi dans « 🏠 Ma salle ».
+- **🧰 Menu « Plus »** : accès au QR, au Défi du jour, au carnet, au classement de la soirée, aux thèmes, au plein écran et aux nouveautés.
+- **📚 Catalogue des thèmes** avec recherche (accents et majuscules ignorés) et **entraînement solo de 10 questions** sur le thème choisi (ne compte ni pour les XP ni pour la série).
+- Le Défi du jour accepte maintenant un jeu de questions de taille quelconque (`V66.startSet`), utilisé par l'entraînement.
+- Tests : `tests/v67.test.js` (29) et `tests/e2e/v67.e2e.js` (39). Les tests qui comptaient « 232 thèmes » comparent désormais la grille au nombre réel de thèmes du jeu ; l'attente de la carte de score (`v66.e2e.js`) est active au lieu d'être fixée à 1,5 s.
+
+### 🎉 V66 — Défi du jour, carnet (XP et badges), classement de la soirée, carte de score
+- **📅 Défi du jour** (solo, sans serveur) : les mêmes 10 questions pour tout le monde chaque jour (tirées d'après la date, difficulté croissante, thèmes tous différents), 20 s par question, un seul défi compté par jour, mode entraînement, série de jours 🔥, grille 🟩🟥🟨 et partage.
+- **🏅 Carnet** : XP, niveaux et titres, 15 badges, statistiques ; notifications « Badge débloqué » / « Niveau supérieur » ; tout reste sur l'appareil.
+- **🌙 Classement de la soirée** : points et victoires cumulés sur plusieurs parties dans la même salle, affiché sur l'écran final (sans nouveau message réseau).
+- **📸 Carte de score** : image PNG à partager (podium avec les photos de profil, rang, bonnes réponses, combo).
+- **🐛 Trouvé par les tests** : un joueur nommé « __proto__ » aurait pu fausser le classement de la soirée (noms maintenant stockés avec un préfixe).
+- Tests : `tests/v66.test.js` (46 vérifications) et `tests/e2e/v66.e2e.js` (52 vérifications, vraie partie à 2).
+
+### 👤 V65 — Photo de profil qui marche vraiment (téléphone et ordinateur), QR code d'invitation, correctifs
+- **🐛 Bug majeur corrigé** : l'hôte reconstruisait la fiche de chaque invité (V54) avec **sa propre** photo ; tous les invités s'affichaient donc avec la photo de l'hôte et leur propre photo était perdue. La photo et l'émoji envoyés par l'invité sont maintenant lus *avant* la reconstruction, contrôlés, puis remis sur sa fiche.
+- **🐛 Photo de téléphone refusée** : la limite était de 3 Mo, or une photo de téléphone fait 3 à 12 Mo. Limite portée à 40 Mo ; l'image est réduite sur l'appareil (160 px, ≈ 8 ko) avant d'être envoyée.
+- **🐛 Galerie impossible sur mobile** : l'attribut `capture` forçait l'appareil photo. Deux boutons : **🖼️ Galerie / Choisir une photo** (fichiers, sans `capture`) et **📷 Selfie** (téléphone seulement). Glisser-déposer et **Ctrl+V** sur ordinateur. Les fichiers sans type MIME (certains sélecteurs Android) sont reconnus par leur extension ; HEIC/HEIF et SVG donnent un message clair.
+- **✂️ Recadrage** (`window.V65Crop`) : déplacer (doigt / souris), zoomer (curseur, molette, pincement), pivoter de 90°, annuler (bouton ou Échap).
+- **💾 Profil mémorisé sur l'appareil** (prénom, photo, émoji) ; lien « 🗑️ Oublier mon profil sur cet appareil ». Même aperçu dans « Créer » et « Rejoindre » (avant, la photo choisie dans l'une était envoyée sans rien afficher dans l'autre).
+- **😎 Émoji choisi** (au lieu d'un émoji tiré au hasard) pour ceux qui n'ont pas de photo.
+- **Carte « Mon profil »** dans la salle d'attente (hôte) et l'écran d'attente (invités) : changer ou retirer sa photo sans quitter la salle (le message `v18PhotoUpdate` existait côté hôte mais personne ne l'envoyait ; sa photo était en plus tronquée à 180 000 caractères, donc cassée).
+- **🔒 Contrôles côté hôte** : seuls JPEG / PNG / WebP en base64 sont acceptés (≤ 20 000 caractères), au plus 40 joueurs avec photo, un invité ne peut changer que sa propre photo.
+- Photo aussi sur le **classement final** (ligne retrouvée par « émoji + prénom ») et sur le **podium d'un seul joueur** (la photo n'apparaissait pas).
+- **📱 QR code d'invitation** (`js/invite/qr.js`, générateur maison, aucun serveur) : bouton « Afficher le QR code » dans la salle ; on le scanne avec l'appareil photo, la salle s'ouvre.
+- **🐛 Boutons flottants** (Son, Effets, horloge) qui **recouvraient le dernier bouton** de l'accueil sur téléphone : marge ajoutée en bas de page.
+- **Écran maintenu allumé** pendant la salle et la partie (Wake Lock) : sur téléphone, la mise en veille coupait la connexion.
+- **Messages d'erreur clairs** : « Aucune partie trouvée avec le code … » (au lieu de « Impossible de rejoindre la partie »), panne réseau, et nouvelle tentative automatique si le code de salle est déjà pris.
+- Étiquettes d'accessibilité sur les drapeaux de langue (🇫🇷 🇬🇧 🇪🇸).
+- Tests : `tests/e2e/profil.e2e.js` (46 vérifications : grosse photo, recadrage, formats, mémoire, salle à deux navigateurs, triche, QR, écran allumé, podium) et `tests/qr.test.js` (164 vérifications ; vérifié aussi avec le décodeur d'OpenCV).
+
+---
+
 ## Samedi 31 octobre 2026
 
 ### 🗣️ V64.2 — « Zéro. Bonne chance à toutes et à tous ! » avant la 1re question (essayé sur le site en ligne) — 🔖 voir `git log` (19 h)

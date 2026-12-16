@@ -1,0 +1,50 @@
+/* V65 — profil : photo (galerie / selfie), recadrage, carte « Mon profil », émoji */
+.v18-photo-actions{grid-template-columns:1fr 1fr}
+.v18-photo-actions .v65-remove{grid-column:1/-1}
+.v18-photo-actions label.btn{display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;margin:0}
+@media (hover:hover) and (pointer:fine){
+ .v65-cam{display:none!important}
+ .v18-photo-actions{grid-template-columns:1fr auto}
+ .v18-photo-actions .v65-remove{grid-column:auto}
+}
+@media(max-width:520px){.v18-photo-actions{grid-template-columns:1fr 1fr}}
+.v18-photo-box.v65-drop{outline:2px dashed #a78bfa;outline-offset:3px;background:rgba(124,58,237,.22)}
+.v65-emoji-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.v65-emoji-row select.v65-emoji{width:auto;min-width:120px;margin:0;padding:8px 10px;font-size:18px}
+.v65-forget{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:8px}
+.v65-forget:hover{color:#fff}
+.v65-score-img{width:34px;height:34px;border-radius:10px;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid rgba(255,255,255,.25)}
+/* carte « Mon profil » (salle d'attente / écran d'attente) */
+.v65-me{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border-radius:14px;background:rgba(124,58,237,.1);border:1px solid rgba(167,139,250,.28);text-align:left}
+.v65-me-av{width:56px;height:56px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:#24253f;border:2px solid rgba(255,255,255,.18);flex:0 0 auto}
+.v65-me-img{width:100%;height:100%;object-fit:cover;display:block}
+.v65-me-emoji{font-size:30px}
+.v65-me-info{flex:1 1 140px;min-width:120px;display:flex;flex-direction:column;gap:2px}
+.v65-me-info small{color:var(--muted);font-size:11px;line-height:1.4}
+.v65-me-btns{display:flex;gap:7px;flex-wrap:wrap}
+.v65-me-btns .btn{margin:0;padding:9px 12px;display:inline-flex;align-items:center;justify-content:center;width:auto;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.v65-me-btns .v65-cam{display:none!important}}
+/* fenêtre de recadrage */
+.v65-crop-box{max-width:360px}
+.v65-crop-box h2{margin-bottom:4px}
+.v65-crop-stage{margin:12px auto;width:min(280px,76vw);aspect-ratio:1/1;border-radius:22px;overflow:hidden;border:2px solid rgba(255,255,255,.28);box-shadow:0 10px 30px rgba(0,0,0,.45);background:#20213a}
+.v65-crop-stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.v65-crop-stage canvas:active{cursor:grabbing}
+.v65-zoom{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 14px}
+.v65-zoom input{flex:1;max-width:220px;accent-color:#a855f7}
+.v65-crop-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v65-crop-actions #v65Ok{grid-column:1/-1;order:3}
+.v65-crop-actions .btn{margin:0}
+
+/* libellés : « Galerie » sur téléphone, « Choisir une photo » sur ordinateur */
+.v65-t-short{display:inline}.v65-t-long{display:none}
+@media (hover:hover) and (pointer:fine){.v65-t-short{display:none}.v65-t-long{display:inline}}
+/* correctif : les boutons flottants (Son, Effets, horloge, dock) ne doivent plus recouvrir le bas de la page sur téléphone */
+@media(max-width:760px){#app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+.v18-photo-actions .btn{white-space:nowrap}
+@media(max-width:520px){.v18-photo-actions .btn{padding:10px 6px;font-size:13px}}
+/* QR code d'invitation */
+.v65-qr-box{max-width:360px}
+.v65-qr-img{background:#fff;border-radius:16px;padding:6px;margin:12px auto;width:min(280px,76vw);aspect-ratio:1/1;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.v65-qr-img svg{width:100%;height:100%;display:block}
+.v65-qr-code{font-size:26px;font-weight:900;letter-spacing:5px;margin:4px 0 14px}

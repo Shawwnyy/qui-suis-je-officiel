@@ -1,0 +1,55 @@
+/* V67 — menus de droite : QR code et menu « Plus » (js/patches/063-v67-menus.js) */
+.v67-panel .v55-body{gap:10px}
+.v67-menu{display:flex;flex-direction:column;gap:6px}
+.v67-item{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font:inherit}
+.v67-item:hover,.v67-item:focus-visible{background:rgba(255,255,255,.15);outline:none}
+.v67-ic{font-size:22px;width:30px;text-align:center;flex:none}
+.v67-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.v67-tx b{font-size:14px}.v67-tx small{opacity:.72;font-size:11.5px;line-height:1.3}
+.v67-p{margin:0;line-height:1.5}.v67-hint{opacity:.75;font-size:12px}
+.v67-back{align-self:flex-start}
+.v67-qr{background:#fff;border-radius:14px;padding:6px;width:min(240px,64vw);aspect-ratio:1/1;margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.v67-qr svg{display:block;width:100%;height:100%}
+.v67-code{text-align:center;font-weight:900;font-size:22px;letter-spacing:4px}
+.v67-mini{flex-direction:row;align-items:center;gap:12px}
+.v67-mini .v67-qr{width:104px;flex:none;margin:0}
+.v67-side{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0}.v67-side small{opacity:.75;line-height:1.35}
+#v67QrFull{position:fixed;inset:0;z-index:23500;background:rgba(8,8,22,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+#v67QrFull h2{margin:0;font-size:clamp(22px,4vw,40px)}
+#v67QrFull .v67-qr{width:min(78vmin,620px)}
+.v67-big{font-size:clamp(30px,6vmin,56px)}
+.v67-search{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;padding:9px 11px;font-size:14px}
+.v67-themes{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}
+.v67-theme{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.06)}
+.v67-tn{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.v67-tn b{font-size:13px;overflow-wrap:anywhere}.v67-tn small{opacity:.65;width:100%}
+.v67-new{padding:0 6px;border-radius:99px;background:linear-gradient(135deg,#7c3aed,#db2777);font-size:10px;font-weight:900;letter-spacing:.5px}
+.v67-night{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.v67-night li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.06)}.v67-night em{font-style:normal;opacity:.85}
+.v67-news{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;line-height:1.4}
+#dock button#dockQr,#dock button#dockMore{font-size:20px}
+
+/* ===== V68 : menu en grosses tuiles nommées, étiquettes sur les boutons de droite, QR dans la salle d'attente ===== */
+.v67-h{font-weight:800;font-size:12.5px;letter-spacing:.03em;opacity:.8;margin:6px 2px 0}
+.v67-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.v67-tile{display:flex;align-items:center;gap:8px;text-align:left;min-height:46px;padding:7px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font:inherit;line-height:1.2}
+.v67-tile:hover,.v67-tile:focus-visible{background:rgba(255,255,255,.18);outline:none}
+.v67-tile .v67-ic{font-size:21px;width:26px;flex:none;text-align:center}
+.v67-tile b{font-size:12.5px;min-width:0;overflow-wrap:anywhere}
+.v67-homemenu{width:100%;margin:0 0 14px;padding:13px 10px;font-size:15px}
+/* étiquettes : texte à gauche de chaque bouton rond */
+#dock.v67-lab .v67-lb{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(15,15,30,.96);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 10px;font:700 13px/1.2 system-ui,sans-serif;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+/* carte QR directement dans la salle d'attente */
+.v67-lobbyqr{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.v67-lobbyqr .v67-qr{width:132px;flex:none}
+.v67-lobbyqr .v67-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.v67-lobbyqr .v67-side b{font-size:15px}.v67-lobbyqr small{opacity:.8;font-size:12.5px}
+.v67-lobbyqr .v67-row{display:flex;flex-wrap:wrap;gap:6px}
+.v67-lobbyqr .v55-b{padding:7px 10px;font-size:12.5px}
+@media(max-width:420px){.v67-lobbyqr .v67-qr{width:112px}}
+/* la colonne de droite ne se coupe plus en deux colonnes sur un écran court : boutons plus petits */
+@media (max-height:660px){#dock{gap:5px!important}#dock button{width:38px!important;height:38px!important;font-size:17px!important}}
+@media (max-height:500px){#dock{gap:3px!important}#dock button{width:31px!important;height:31px!important;font-size:14px!important}}
+.v67-lobbyqr{box-sizing:border-box;max-width:100%;overflow:hidden}
+.v67-lobbyqr .v67-side b{overflow-wrap:anywhere;line-height:1.25}
+.v67-lobbyqr .v67-row .v55-b{flex:1 1 auto;min-width:0;white-space:nowrap}
+@media(max-width:420px){.v67-lobbyqr{gap:10px;padding:10px}.v67-lobbyqr .v67-qr{width:104px}.v67-lobbyqr .v55-b{padding:6px 7px;font-size:12px}}

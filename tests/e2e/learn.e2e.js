@@ -10,7 +10,7 @@ function t(label, cond) { if (cond) ok++; else { bad++; console.log("ÉCHEC :", 
     const H = await N.newPage("H");
     await H.fill("#hostName", "Alice"); await H.evaluate(() => createRoom()); await H.waitForSelector("#v57Config", { timeout: 10000 }); await H.waitForTimeout(800);
     const names = await H.evaluate(() => [...document.querySelectorAll("#themeGrid .v163-theme input")].map(i => i.value));
-    t("la grille compte 232 thèmes (201 + 29 de questions + 2 en images)", names.length === 232);
+    t("la grille compte tous les thèmes du jeu (201 + 40 de questions + 2 en images = 243)", names.length >= 243 && names.length === await H.evaluate(() => new Set(QUESTIONS.map(q => q.category)).size));
     ["🔍 Trouve la différence", "🧐 Trouve l'intrus", "🔤 Acronymes courants", "💾 Acronymes informatiques", "⌨️ Dactylographie : les bases", "⏱️ Vitesse de frappe et mots par minute", "⌨️ Raccourcis clavier"].forEach(n => t("thème présent : " + n, names.includes(n)));
     t("aucun thème en double dans la grille", new Set(names).size === names.length);
 

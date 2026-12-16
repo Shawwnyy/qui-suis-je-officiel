@@ -7,7 +7,7 @@ Les joueurs sont reliés en pair-à-pair via [PeerJS](https://peerjs.com/) : **a
 - **🎙️ Chat vocal à plusieurs** dans la salle (bouton en bas à gauche) : rien à installer, aucun serveur à toi — voir « Chat vocal » plus bas
 - **🔗 Lien d'invitation** : l'hôte copie un lien `…/?room=123456`, le camarade l'ouvre et n'a plus qu'à entrer son prénom
 
-- **232 thèmes**, environ **14 800 questions** de texte (210 fichiers de banque), soit **≈ 18 400 questions** au total une fois les questions avec image comptées (mesuré au chargement de la page) : **16 thèmes dessinés par le jeu** et **≈ 700 questions avec image ajoutées à tous les thèmes** (tirées à chaque partie) (4 niveaux : facile, moyen, difficile, impossible)
+- **243 thèmes**, environ **15 200 questions** de texte (221 fichiers de banque), soit **≈ 18 800 questions** au total une fois les questions avec image comptées (mesuré au chargement de la page) : **16 thèmes dessinés par le jeu** et **≈ 700 questions avec image ajoutées à tous les thèmes** (tirées à chaque partie) (4 niveaux : facile, moyen, difficile, impossible)
 - Tes propres questions (gestionnaire intégré) et **des QCM générés à partir d'un cours** (PDF, Word, PowerPoint, ODP, Excel, EPUB, page web, audio, vidéo…), **avec les images du cours** pour les PDF
 - **Modération stricte** du chat (voir plus bas)
 - **Anti-triche progressif** : avertissements, malus, puis exclusion jusqu'à la fin de la partie
@@ -43,6 +43,9 @@ css/
   v59.css               pronostic de fin, question piège, Brouillard, cases de « Modes fun »
   v43.css               voix off (réglages), justification de la réponse, horloge permanente et roue des bonus / malus
   voicechat.css         bouton et panneau du chat vocal
+  v65.css               profil : photo (galerie / selfie), recadrage, carte « Mon profil », QR code, marge en bas de page sur téléphone
+  v66.css               Défi du jour, carnet (XP / badges), classement de la soirée, carte de score
+  v67.css               menus de droite : QR code, menu « Plus », catalogue des thèmes, petit QR dans « Ma salle »
 js/
   core/                 moteur du jeu (réseau, joueurs, questions, scores…)
   patches/              évolutions successives, chargées dans l'ordre des numéros
@@ -63,6 +66,7 @@ js/
   wheel/                wheel.js : roue des bonus et malus (entre deux manches)
   fix/                  scroll-top.js : chaque nouvelle question s'affiche en haut de la page
   invite/               invite.js : lien d'invitation (?room=123456) — bouton dans le salon, code pré-rempli à l'ouverture
+                        qr.js : QR code de ce lien (générateur intégré, bouton « Afficher le QR code » dans le salon)
   voicechat/            voicechat.js : chat vocal WebRTC en maillage via PeerJS (logique testable + interface)
 php/
   qcm.php               OPTIONNEL — extraction, lecture de liens, transcription et mode IA côté serveur (voir plus bas)
@@ -516,6 +520,37 @@ Un bouclier déjà obtenu annule le malus et se consomme. Les effets sont appliq
   Pour changer le plafond : `CAP` dans `js/patches/060-v64-variantes.js`.
   Tests : `tests/voice64.test.js`, `tests/variants.test.js`, `tests/readtime.test.js` (annonces), `tests/e2e/v64.e2e.js`.
 
+## 👤 Profil : photo (téléphone et ordinateur), émoji, QR code (`js/patches/017-v18-profile-photo-patch.js`, `js/patches/061-v65-profil.js`, `js/invite/qr.js`, `css/v65.css`)
+
+- **Photo de profil** (facultative) : « 🖼️ Galerie » / « Choisir une photo » (galerie ou fichiers, téléphone ou ordinateur), « 📷 Selfie » sur téléphone, glisser-déposer ou **Ctrl+V** sur ordinateur. Toutes les images courantes (JPEG, PNG, WebP, GIF, BMP, AVIF) jusqu'à 40 Mo ; HEIC/HEIF et SVG sont refusés avec un message. L'image est **réduite sur l'appareil** (160 px, ≈ 8 ko) puis **recadrée** (déplacer, zoomer, pivoter) avant d'être utilisée.
+- **Mémorisée sur l'appareil** (navigateur : prénom, photo, émoji, clé `quizV65Profile`) ; « 🗑️ Oublier mon profil » efface tout. La photo n'est envoyée qu'aux joueurs de la salle (pair-à-pair).
+- **Carte « Mon profil »** dans la salle d'attente et l'écran d'attente : changer ou retirer sa photo sans quitter. L'hôte peut toujours « Retirer la photo » d'un joueur.
+- **Contrôles côté hôte** : JPEG / PNG / WebP en base64 uniquement (≤ 20 000 caractères), 40 joueurs avec photo au plus, un joueur ne peut changer que sa propre photo.
+- **📱 QR code d'invitation** : bouton dans la salle ; générateur QR intégré (octets, correction M, versions 1 à 6 = 106 octets), aucun serveur.
+- **Écran maintenu allumé** (API Wake Lock) pendant la salle et la partie ; messages clairs si le code de salle n'existe pas ou si le réseau est coupé.
+- Tests : `node tests/qr.test.js` et, avec Playwright, `node tests/e2e/profil.e2e.js` (deux navigateurs, réseau simulé : grosse photo, recadrage, formats, mémoire après rechargement, photo de chacun visible chez tous, changement depuis la salle, usurpation et fiches truquées, QR, écran allumé, podium d'un joueur).
+
+## 📅 Défi du jour, 🏅 carnet, 🌙 soirée, 📸 carte de score (`js/patches/062-v66-extras.js`, `css/v66.css`)
+
+- **📅 Défi du jour (solo)** : bouton sur l'accueil. **Les mêmes 10 questions pour tout le monde**, calculées d'après la date (aucun serveur) : 3 faciles, 3 moyennes, 2 difficiles, 2 impossibles, 10 thèmes différents, réponses mélangées de la même façon pour tous. 20 s par question, 500 à 1 000 points selon la rapidité, touches 1 à 4 au clavier. **Un seul défi compté par jour** (ensuite : « Rejouer pour m'entraîner », qui ne compte pas), **série de jours d'affilée** 🔥, meilleur score, grille 🟩🟥🟨 et **partage** façon Wordle (partage du téléphone ou copie).
+  Seules les questions « texte » officielles sont utilisées (ni images, ni variantes, ni langues étrangères, ni questions de joueurs).
+- **🏅 Mon carnet** : XP, niveau (Curieux → Quizzeur → Expert → Maître → Légende → Mythique) et 15 badges (première victoire, podium, série de 5 / 10, sans-faute, hôte en or, soirée de folie, visage connu, semaine d'affilée au Défi…). Les points sont gagnés à chaque partie (40 + 15 par bonne réponse + combo + bonus de place) et à chaque Défi du jour. **Tout reste sur l'appareil** (clé `quizV66Carnet`) ; « Remettre à zéro » dans le carnet.
+- **🌙 Classement de la soirée** : à partir de la 2e partie jouée dans la **même salle**, l'écran final cumule les points de chacun (et les victoires). Calculé par chaque appareil à partir des scores finaux, sans nouveau message réseau ; mémorisé le temps de l'onglet (`sessionStorage`), remis à zéro en changeant de salle ou avec « Nouvelle soirée ».
+- **📸 Carte de score** : image PNG 1080 × 1350 (podium avec les **photos de profil**, ton rang, tes bonnes réponses, ton combo) à partager avec le menu de partage du téléphone, ou enregistrée dans les téléchargements sur ordinateur.
+- Rien n'est retiré : les boutons s'ajoutent à l'accueil et à l'écran final.
+- Tests : `node tests/v66.test.js` (46 vérifications : défi identique pour tous quel que soit l'ordre de la banque, niveaux, badges, soirée, noms hostiles) et, avec Playwright, `node tests/e2e/v66.e2e.js` (52 vérifications : défi complet au clavier et à la souris, temps écoulé, quitter, un seul défi par jour, série, vraie partie à 2, souvenirs, soirée, carte PNG).
+
+## 💻 Logiciels, 📱 QR code et 🧰 menu « Plus » (`js/patches/063-v67-menus.js`, `css/v67.css`, `js/data/bank/211…221`)
+
+- **11 nouveaux thèmes « logiciels et numérique »** (388 questions, 4 niveaux chacun, avec explication) : 🦈 Wireshark et analyse réseau, 📊 Excel et tableurs, 📽️ PowerPoint et présentations, 🎨 Canva et design graphique, ▶️ YouTube et vidéo en ligne, 📝 Word et traitement de texte, 💾 Logiciels et applications célèbres, 🎬 Photo, vidéo et audio numériques, 🛠️ Outils et réflexes de cybersécurité, 🪟 Windows, macOS et Linux, ☁️ Gmail, Google et Microsoft 365. Les faits datés ont été vérifiés (Shorts jusqu'à 3 minutes depuis octobre 2024, police par défaut d'Office passée de Calibri à Aptos…). Ils apparaissent automatiquement dans la grille des thèmes de l'hôte (la grille passe de 232 à 243 thèmes).
+- **📱 Bouton QR code dans le menu de droite** (dock) : en salle, le QR du lien d'invitation avec le code de la salle, « Copier le lien », « Partager » (téléphone) et **« 🖥️ Grand écran »** (QR plein écran à projeter) ; sur l'accueil, le QR du site pour faire découvrir le jeu (uniquement sur le site en ligne, pas depuis un fichier local). Le **petit QR** apparaît aussi sous les joueurs dans « 🏠 Ma salle ».
+- **🧰 Menu « Plus »** (nouveau bouton du dock) : 📱 QR code · 📅 Défi du jour · 🏅 Mon carnet · 🌙 Classement de la soirée (en salle) · 📚 **Thèmes et entraînement** · 🖥️ Plein écran · 🆕 Nouveautés.
+- **📚 Catalogue des 243 thèmes** avec recherche (sans tenir compte des accents ni des majuscules) ; les nouveaux thèmes sont en tête avec l'étiquette « NOUVEAU ». Le bouton ▶️ lance un **entraînement solo de 10 questions** (du plus facile au plus difficile) sur le thème choisi : il ne compte ni pour la série du Défi du jour ni pour les XP, et se partage en texte.
+- **V68 — menus lisibles** : le bouton 🧰 s'appelle maintenant « Menu » et s'ouvre en **grosses tuiles nommées** qui reprennent **tous** les boutons de la colonne de droite (Réglages et aide, Chat, Chat vocal, Statistiques, Voix off, Ma salle, Équipes, Meilleures parties…) plus de nouvelles actions : 🎲 Thème au hasard, 📋 Copier le code, 🔗 Copier le lien, 🔠 / 🔡 Taille du texte, 🏷️ Nommer les boutons, 🔄 Recharger le jeu. Un bouton « 🧰 Menu : QR code, thèmes, réglages… » est visible sur l'accueil. Les boutons ronds de droite reçoivent des **étiquettes** (affichées 9 secondes à la première visite, puis à la demande), et un **QR code est affiché directement dans la salle d'attente** (code, « Grand écran », « Lien »). Sur un écran court (≈ 400 px de haut) la colonne de droite ne se coupe plus en deux colonnes par-dessus le titre.
+- Un seul panneau de droite est ouvert à la fois (réglages, ma salle, menu Plus…) ; Échap ferme le panneau ou le QR plein écran.
+- Rien n'est retiré : tous les boutons et menus existants sont conservés.
+- Tests : `node tests/v67.test.js` (29 vérifications : thèmes présents et complets, recherche, entraînement, classement de la soirée, liens) et, avec Playwright, `node tests/e2e/v67.e2e.js` (55 vérifications sur écran de téléphone : QR décodé depuis le lien de la salle, grand écran, petit QR de « Ma salle », catalogue, entraînement complet, classement de la soirée, aucune erreur JavaScript).
+
 ## ➕ Ajouter des questions ou un thème
 
 Un thème = un fichier `js/data/bank/NNN-nom.js` :
@@ -593,6 +628,12 @@ node tests/e2e/stats.e2e.js              # (facultatif, Playwright) onglets Cat�
 node tests/e2e/extras.e2e.js             # (facultatif, Playwright) vraie partie : difficulté progressive, mémoire des questions, favoris
 node tests/e2e/predict.e2e.js            # (facultatif, Playwright) deux navigateurs : pari avant la dernière question, règlement, piège ×5, nouveaux pouvoirs
 node tests/e2e/rooms.e2e.js              # (facultatif, Playwright) salles de bout en bout dans deux navigateurs avec réseau simulé
+node tests/qr.test.js                    # QR code d'invitation : format, correction d'erreur, texte relu à l'identique
+node tests/v66.test.js                   # Défi du jour (identique pour tous), niveaux, badges, classement de la soirée
+node tests/e2e/profil.e2e.js             # (facultatif, Playwright) photo de profil (téléphone / ordinateur), recadrage, mémoire, salle, sécurité, QR, écran allumé
+node tests/e2e/v66.e2e.js               # (facultatif, Playwright) Défi du jour, carnet, souvenirs de partie, soirée, carte de score
+node tests/v67.test.js                   # thèmes « logiciels », catalogue et recherche, entraînement, liens de partage
+node tests/e2e/v67.e2e.js               # (facultatif, Playwright) dock : QR code, menu Plus, grand écran, thèmes, entraînement, soirée
 NODE_PATH=<dossier de jszip> node tests/formats.test.js   # PPTX, ODP, XLSX, ODS, EPUB, RTF, HTML, sous-titres, liens (fichiers réels de tests/fixtures)
 ```
 
