@@ -10,6 +10,17 @@ Les chiffres de version « V… » sont ceux des fichiers du dépôt (`js/patche
 
 ## Mercredi 16 décembre 2026
 
+### ⚔️ V69 — Défi à un ami, sprint Vrai/Faux, révision espacée, fiches, médailles et diplôme
+- **⚔️ Défi à un ami par lien ou QR code** (sans serveur ni compte) : les mêmes 10 questions pour les deux joueurs, score à battre, verdict (victoire, défaite, égalité) et lien de revanche. Prénom nettoyé, score borné, somme de contrôle : un lien hostile ou périmé est sans effet.
+- **⚡ Sprint Vrai / Faux** de 60 s (clavier, balayage tactile ou boutons), combo, rang, record, liste des erreurs corrigées, partage du score.
+- **🧠 Révision espacée (Leitner 1, 3, 7, 21 jours)** alimentée par toutes les erreurs (quiz du jour, entraînement, sprint, fiches, parties à plusieurs) ; compteur sur le bouton « Réviser » de l'accueil.
+- **🃏 Fiches de révision** par thème, au hasard ou sur les erreurs à revoir.
+- **🥇 Médailles bronze / argent / or par thème**, écran « Mes médailles » et **🎓 diplôme PNG** (1600 × 1131) dès 8/10 avec le prénom saisi.
+- Accueil : 4 boutons (Sprint, Défier un ami, Réviser, Fiches) ; menu 🧰 : nouvelle section « 🔥 Nouveaux modes » ; 🃏 dans le catalogue des thèmes.
+- **🐛 Défi du jour** : il tirait ses questions dans `QUESTIONS`, qui varie d'un chargement à l'autre (calcul mental, images, variantes) ; deux appareils pouvaient donc recevoir des questions différentes. Il utilise maintenant la banque fixe (`V35_BANK`), comme le défi à un ami.
+- **🐛 Quiz plein écran** : la colonne de boutons ronds de droite ne recouvre plus les boutons « Vrai », « Partager mon score »…
+- Tests : `tests/v69.test.js` (57) et `tests/e2e/v69.e2e.js` (47) ; `tests/v67.test.js` attend la nouveauté V69.
+
 ### 🧭 V68 — Menus lisibles : tuiles nommées, étiquettes, QR dans la salle d'attente
 - **🧰 Menu en grosses tuiles nommées** (Jouer · Salle et amis · Réglages et outils) qui reprennent tous les boutons de la colonne de droite et ajoutent : 🎲 Thème au hasard, 📋 Copier le code, 🔗 Copier le lien, 🔠 / 🔡 taille du texte, 🏷️ Nommer les boutons, 🔄 Recharger le jeu.
 - **🏷️ Étiquettes** sur les boutons ronds de droite (9 s à la première visite, puis dans le menu).

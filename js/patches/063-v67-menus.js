@@ -52,6 +52,7 @@ var QV67 = (function () {
   }
   function shareLink(loc) { var o = loc || {}; if (!/^https?:$/.test(o.protocol || "")) return ""; return String(o.origin || "") + String(o.pathname || ""); }
   var NEWS = [
+    { v: "V69", t: "Nouveaux modes", l: ["⚡ Sprint Vrai/Faux de 60 secondes avec combos et record", "⚔️ Défier un ami par lien ou QR : mêmes 10 questions, score à battre", "🧠 Révision espacée : tes erreurs reviennent après 1, 3, 7 puis 21 jours", "🃏 Fiches de révision, 🥇 médailles par thème et 🎓 diplôme à partager"] },
     { v: "V68", t: "Menus lisibles", l: ["🧰 Menu en gros boutons nommés : QR, réglages, chat, stats, thème au hasard, copier le code…", "📱 QR code visible directement dans la salle d’attente", "🏷️ Étiquettes sur les boutons de la colonne de droite", "🖥️ Colonne de droite adaptée aux écrans courts"] },
     { v: "V67", t: "Menus de droite", l: ["📱 QR code pour rejoindre la salle (menu 📱 et dans « Ma salle »)", "🧰 Menu « Plus » : défi du jour, carnet, soirée, thèmes, plein écran", "📚 Catalogue des thèmes avec recherche et entraînement solo", "🆕 11 thèmes de questions sur les logiciels : Wireshark, Excel, PowerPoint, Canva, YouTube, Word, Photoshop & co, cybersécurité, Windows/Mac/Linux, Google & Microsoft 365"] },
     { v: "V66", t: "Défi du jour et carnet", l: ["📅 10 questions identiques pour tous chaque jour, série de jours", "🏅 XP, niveaux et 15 badges", "🌙 Classement de la soirée sur plusieurs parties", "📸 Carte de score à partager"] },
@@ -134,7 +135,17 @@ var QV67 = (function () {
   }
   function paintMore(body) {
     $("v67Title").textContent = "🧰 Menu";
-    var room = inRoom();
+    var room = inRoom(), V = window.V69;
+    if (V) {
+      var due = V.counts().due;
+      section(body, "🔥 Nouveaux modes", [
+        tile("⚡", "Sprint Vrai / Faux", function () { close(); V.openSprint(); }),
+        tile("⚔️", "Défier un ami", function () { close(); V.openDefi(null); }),
+        tile("🧠", due ? "Réviser (" + due + ")" : "Révision espacée", function () { close(); V.openReview(); }),
+        tile("🃏", "Fiches de révision", function () { close(); V.randomCards(); }),
+        tile("🗺️", "Mes médailles", function () { close(); V.openMedals(); })
+      ]);
+    }
     section(body, "🎮 Jouer", [
       tile("📅", "Défi du jour", function () { close(); if (window.V66) window.V66.dailyIntro(); }),
       tile("📚", "Thèmes et entraînement", function () { S.query = ""; open("themes"); }),
@@ -271,6 +282,7 @@ var QV67 = (function () {
         var row = mk("div", "v67-theme"), nm = mk("div", "v67-tn"); nm.appendChild(mk("b", "", t.name)); var sub = mk("small", "", t.total + " questions"); if (t.isNew) { var n = mk("span", "v67-new", "NOUVEAU"); nm.appendChild(n); } nm.appendChild(sub);
         row.appendChild(nm);
         if (t.playable >= 3) row.appendChild(btn("▶️", "v55-s", function () { train(t); }, "S’entraîner sur " + t.label));
+        if (t.playable >= 5 && window.V69) row.appendChild(btn("🃏", "v55-s", function () { window.V69.cards(t); }, "Fiches de révision : " + t.label));
         box.appendChild(row);
       });
       if (res.length > 40) box.appendChild(mk("p", "v67-p v67-hint", "… et " + (res.length - 40) + " autres : précise ta recherche."));
@@ -283,7 +295,7 @@ var QV67 = (function () {
   function train(t) {
     var set = practiceSet(allQuestions(), t.name, eligible, Math.random, 10);
     if (set.length < 3 || !window.V66 || !window.V66.startSet) { toast("Pas assez de questions pour s’entraîner sur ce thème."); return; }
-    close(); window.V66.startSet(set, t.label);
+    close(); window.V66.startSet(set, t.label, window.V69 && window.V69.themeOpts ? window.V69.themeOpts(t) : null);
   }
 
   /* ---- 🆕 nouveautés ---- */

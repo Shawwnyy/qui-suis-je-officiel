@@ -56,6 +56,20 @@ var QV66 = (function () {
     });
     return out;
   }
+  /* banque fixe : les questions « de base » lues directement dans V35_BANK, identiques sur tous les appareils
+     (QUESTIONS, lui, contient des questions tirées au hasard à chaque chargement : calcul mental, images, variantes) */
+  function bankPool(bank) {
+    var L = { f: "facile", m: "moyen", d: "difficile", i: "impossible" }, out = [];
+    if (!bank || typeof bank !== "object") return out;
+    Object.keys(bank).forEach(function (cat) {
+      (Array.isArray(bank[cat]) ? bank[cat] : []).forEach(function (line) {
+        var p = String(line).split("|"); if (p.length !== 6 && p.length !== 7) return;
+        var q = { category: cat, difficulty: L[p[0]] || "moyen", question: p[1], answers: [p[2], p[3], p[4], p[5]], correct: 0, source: "officiel", v35: true };
+        if (p[6] && p[6].trim()) q.correction = p[6].trim(); out.push(q);
+      });
+    });
+    return out;
+  }
   var QTIME = 20;
   function pointsFor(correct, remaining) { return correct ? 500 + Math.round(500 * Math.max(0, Math.min(QTIME, remaining)) / QTIME / 10) * 10 : 0; }
   /* série de jours d'affilée : jusqu'à aujourd'hui si fait, sinon jusqu'à hier (la série reste « en vie » toute la journée) */
@@ -146,7 +160,7 @@ var QV66 = (function () {
   }
 
   var api = {
-    dayKey: dayKey, shiftKey: shiftKey, longDate: longDate, shortDate: shortDate, rngFor: rngFor, eligible: eligible, dailySet: dailySet, pointsFor: pointsFor, QTIME: QTIME,
+    dayKey: dayKey, shiftKey: shiftKey, longDate: longDate, shortDate: shortDate, rngFor: rngFor, eligible: eligible, dailySet: dailySet, bankPool: bankPool, pointsFor: pointsFor, QTIME: QTIME,
     streakFor: streakFor, gridOf: gridOf, shareDaily: shareDaily, xpFor: xpFor, levelFor: levelFor, titleFor: titleFor, levelInfo: levelInfo, newStats: newStats, BADGES: BADGES,
     unlock: unlock, xpForGame: xpForGame, recordGame: recordGame, recordDaily: recordDaily, newNight: newNight, addToNight: addToNight, nightRanking: nightRanking
   };
@@ -226,17 +240,22 @@ var QV66 = (function () {
     }
     $("v66Close").addEventListener("click", closeDaily);
   }
+  /* réserve commune au Défi du jour et au défi à un ami : la banque fixe si elle est là, sinon toutes les questions */
+  function sharedPool() {
+    try { if (typeof V35_BANK !== "undefined" && V35_BANK) { var p = bankPool(V35_BANK); if (p.length >= 500) return p; } } catch (e) {}
+    return typeof QUESTIONS !== "undefined" ? QUESTIONS : [];
+  }
   function startDaily(practice) {
-    var key = dayKey(), set = dailySet(typeof QUESTIONS !== "undefined" ? QUESTIONS : [], key);
+    var key = dayKey(), set = dailySet(sharedPool(), key);
     if (set.length < 10) { dailyShell("<h2>📅 Défi du jour</h2><p class=\"subtitle\">Impossible de préparer les questions pour l’instant. Réessaie dans un instant.</p><div class=\"v66-actions\"><button class=\"btn btn-secondary\" type=\"button\" id=\"v66Close\">Fermer</button></div>"); $("v66Close").addEventListener("click", closeDaily); return; }
     D = { key: key, set: set, i: 0, score: 0, results: [], practice: !!practice, running: true, timer: null, answered: false, left: QTIME };
     document.addEventListener("keydown", dailyKey);
     showQuestion();
   }
   /* entraînement libre sur un jeu de questions fourni (menu « Thèmes » de la V67) : ne compte ni pour la série ni pour les XP */
-  function startSet(set, label) {
-    if (!set || set.length < 3) return;
-    D = { key: dayKey(), set: set, i: 0, score: 0, results: [], practice: true, custom: String(label || "Entraînement"), running: true, timer: null, answered: false, left: QTIME };
+  function startSet(set, label, opts) {
+    if (!set || set.length < (opts && opts.min >= 1 ? opts.min : 3)) return;
+    D = { key: dayKey(), set: set, i: 0, score: 0, results: [], practice: true, custom: String(label || "Entraînement"), opts: opts && typeof opts === "object" ? opts : null, running: true, timer: null, answered: false, left: QTIME };
     document.addEventListener("keydown", dailyKey);
     showQuestion();
   }
@@ -266,6 +285,7 @@ var QV66 = (function () {
     if (!D || D.answered) return; D.answered = true; clearInterval(D.timer);
     var q = D.set[D.i], ok = i === q.correct, res = i < 0 ? "to" : ok ? "ok" : "ko";
     D.results.push(res); D.score += pointsFor(ok, D.left);
+    try { document.dispatchEvent(new CustomEvent("quizV66Answer", { detail: { q: q, res: res, kind: D.opts && D.opts.kind ? D.opts.kind : (D.practice ? "practice" : "daily") } })); } catch (e) {}
     try { if (typeof soundEnabled === "undefined" || soundEnabled) { if (ok && typeof soundCorrect === "function") soundCorrect(); else if (!ok && typeof soundWrong === "function") soundWrong(); } } catch (e) {}
     Array.prototype.forEach.call(document.querySelectorAll("#v66DailyModal .v66-ans"), function (b) {
       var k = +b.getAttribute("data-i"); b.disabled = true; if (k === q.correct) b.classList.add("good"); else if (k === i) b.classList.add("bad");
@@ -276,7 +296,8 @@ var QV66 = (function () {
   }
   function nextDaily() { if (!D || !D.answered) return; if (D.i >= D.set.length - 1) finishDaily(); else { D.i++; showQuestion(); } }
   function finishDaily() {
-    var key = D.key, N = D.set.length, custom = D.custom || "", correct = D.results.filter(function (r) { return r === "ok"; }).length, r = { score: D.score, correct: correct, grid: gridOf(D.results) }, practice = D.practice;
+    var key = D.key, N = D.set.length, custom = D.custom || "", correct = D.results.filter(function (r) { return r === "ok"; }).length, r = { score: D.score, correct: correct, grid: gridOf(D.results) }, practice = D.practice, o = D.opts, fin = null;
+    if (o && typeof o.finish === "function") { try { fin = o.finish(r, { correct: correct, total: N, label: custom, results: D.results.slice() }) || null; } catch (e) { fin = null; } }
     clearInterval(D.timer); D.running = false; document.removeEventListener("keydown", dailyKey);
     var data = dailyData(), res = null, streak = streakFor(data.days, key);
     if (!practice) {
@@ -285,10 +306,11 @@ var QV66 = (function () {
       save(K_DAILY, data); streak = streakFor(data.days, key);
       var s = stats(); res = recordDaily(s, r, streak); save(K_STATS, s);
     }
-    dailyShell("<h2>" + (custom ? "🏁 Entraînement terminé !" : "🏁 Défi terminé !") + "</h2>" + (custom ? '<p class="subtitle">' + esc(custom) + "</p>" : "") + '<div class="v66-done"><div class="v66-grid">' + esc(r.grid) + "</div><b>" + correct + "/" + N + " · " + r.score + " pts</b>"
-      + (practice ? '<p class="subtitle">Entraînement : ce résultat ne compte pas.</p>' : '<p class="subtitle">🔥 Série : ' + streak + " jour" + (streak > 1 ? "s" : "") + " d’affilée" + (res ? " · +" + res.gain + " XP" : "") + "</p>") + "</div>"
-      + '<div class="v66-actions"><button class="btn btn-primary" type="button" id="v66Share">📤 Partager mon score</button><button class="btn btn-secondary" type="button" id="v66Close">Fermer</button></div>');
-    $("v66Share").addEventListener("click", function () { shareText(custom ? "🕵️ Qui suis-je ? — Entraînement « " + custom + " »\n🎯 " + correct + "/" + N + " · " + r.score + " pts\n" + r.grid + (appUrl() ? "\n" + appUrl() : "") : shareDaily(key, r, streak, appUrl())); });
+    dailyShell("<h2>" + (fin && fin.title ? esc(fin.title) : custom ? "🏁 Entraînement terminé !" : "🏁 Défi terminé !") + "</h2>" + (fin && fin.subtitle != null ? (fin.subtitle ? '<p class="subtitle">' + esc(fin.subtitle) + "</p>" : "") : custom ? '<p class="subtitle">' + esc(custom) + "</p>" : "") + '<div class="v66-done"><div class="v66-grid">' + esc(r.grid) + "</div><b>" + correct + "/" + N + " · " + r.score + " pts</b>"
+      + (fin && fin.note != null ? (fin.note ? '<p class="subtitle">' + esc(fin.note) + "</p>" : "") : practice ? '<p class="subtitle">Entraînement : ce résultat ne compte pas.</p>' : '<p class="subtitle">🔥 Série : ' + streak + " jour" + (streak > 1 ? "s" : "") + " d’affilée" + (res ? " · +" + res.gain + " XP" : "") + "</p>") + "</div>" + (fin && fin.html ? '<div class="v66-extra">' + fin.html + "</div>" : "")
+      + '<div class="v66-actions"><button class="btn btn-primary" type="button" id="v66Share">' + (fin && fin.shareLabel ? esc(fin.shareLabel) : "📤 Partager mon score") + '</button><button class="btn btn-secondary" type="button" id="v66Close">Fermer</button></div>');
+    if (fin && fin.bind) { try { fin.bind($("v66DailyModal")); } catch (e) {} }
+    $("v66Share").addEventListener("click", function () { shareText(fin && fin.share ? fin.share : custom ? "🕵️ Qui suis-je ? — Entraînement « " + custom + " »\n🎯 " + correct + "/" + N + " · " + r.score + " pts\n" + r.grid + (appUrl() ? "\n" + appUrl() : "") : shareDaily(key, r, streak, appUrl())); });
     $("v66Close").addEventListener("click", closeDaily);
     D = null; if (res) announce(res);
   }
@@ -398,6 +420,6 @@ var QV66 = (function () {
   var baseScreen = showScreen;
   showScreen = function (id) { var r = baseScreen(id); if (id !== "resultsScreen") lastSig = ""; if (id === "homeScreen") setTimeout(mountHome, 20); return r; };
   mountHome();
-  window.V66 = { openCarnet: openCarnet, dailyIntro: dailyIntro, startSet: startSet, scoreCard: scoreCard, onResults: onResults, stats: stats, toast: toast };
+  window.V66 = { openCarnet: openCarnet, dailyIntro: dailyIntro, startSet: startSet, shareText: shareText, scoreCard: scoreCard, onResults: onResults, stats: stats, toast: toast, pool: sharedPool };
   return api;
 })();

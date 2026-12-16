@@ -46,6 +46,7 @@ css/
   v65.css               profil : photo (galerie / selfie), recadrage, carte « Mon profil », QR code, marge en bas de page sur téléphone
   v66.css               Défi du jour, carnet (XP / badges), classement de la soirée, carte de score
   v67.css               menus de droite : QR code, menu « Plus », catalogue des thèmes, petit QR dans « Ma salle »
+  v69.css               défi à un ami, sprint Vrai / Faux, révision espacée, fiches, médailles, diplôme
 js/
   core/                 moteur du jeu (réseau, joueurs, questions, scores…)
   patches/              évolutions successives, chargées dans l'ordre des numéros
@@ -551,6 +552,19 @@ Un bouclier déjà obtenu annule le malus et se consomme. Les effets sont appliq
 - Rien n'est retiré : tous les boutons et menus existants sont conservés.
 - Tests : `node tests/v67.test.js` (29 vérifications : thèmes présents et complets, recherche, entraînement, classement de la soirée, liens) et, avec Playwright, `node tests/e2e/v67.e2e.js` (55 vérifications sur écran de téléphone : QR décodé depuis le lien de la salle, grand écran, petit QR de « Ma salle », catalogue, entraînement complet, classement de la soirée, aucune erreur JavaScript).
 
+## ⚔️ Défi à un ami, ⚡ sprint, 🧠 révision, 🃏 fiches, 🥇 médailles, 🎓 diplôme (`js/patches/064-v69-modes.js`, `css/v69.css`)
+
+- **⚔️ Défi à un ami (sans serveur, sans compte)** : tu joues 10 questions, puis tu envoies ton score par **lien ou QR code**. Ton ami ouvre le lien, reçoit **exactement les mêmes 10 questions** (tirées d'après une graine contenue dans le lien) et doit te battre ; il peut renvoyer une revanche. Le lien ne contient que la graine, le prénom (nettoyé : ni balise ni caractère d'adresse, 16 caractères), le score et une somme de contrôle ; si le jeu de l'ami n'est pas à jour (somme différente), il est prévenu et peut recharger.
+- **⚡ Sprint Vrai / Faux** : 60 secondes, une réponse est proposée, tu dis si elle est vraie ou fausse (← / → ou F / V au clavier, balayage de la carte sur téléphone). Bonne réponse = 10 points + combo, erreur = −10 points et −4 secondes. Rang de la Tortue 🐢 à la Légende, record gardé sur l'appareil, partage du score.
+- **🧠 Révision espacée (méthode Leitner)** : chaque question ratée (quiz du jour, entraînement, sprint, fiches, fin de partie multijoueur) est mémorisée sur l'appareil et revient **1, 3, 7 puis 21 jours** plus tard ; au bout de 5 réussites elle est « maîtrisée ». Le bouton « 🧠 Réviser » de l'accueil affiche le nombre de questions à revoir. 400 questions au plus.
+- **🃏 Fiches de révision** : une question, on réfléchit, on retourne la fiche, puis « À revoir » ou « Je savais » (Espace pour retourner, ← / →). Disponibles par thème (🃏 dans le catalogue), au hasard ou sur les questions à revoir.
+- **🥇 Médailles par thème** (entraînement de 10 questions) : bronze dès 5/10, argent dès 8/10, or pour 10/10 ; écran « 🗺️ Mes médailles » avec la progression sur les 243 thèmes et un bouton « Viser une nouvelle médaille ».
+- **🎓 Diplôme** : dès 8/10 sur un thème, tu saisis ton prénom et tu télécharges (ou partages) un **diplôme PNG de 1600 × 1131 pixels** avec la mention (Bien, Très bien, Félicitations du jury).
+- **🐛 Correctif lié** : le Défi du jour et le défi à un ami tirent maintenant leurs questions dans la **banque fixe** (`V35_BANK`) et non plus dans `QUESTIONS`, qui contient des questions tirées au hasard à chaque chargement (calcul mental, images, variantes) : sinon deux appareils pouvaient recevoir des questions différentes le même jour.
+- Accès : accueil (🔥 Sprint, ⚔️ Défier un ami, 🧠 Réviser, 🃏 Fiches) et menu 🧰 → « 🔥 Nouveaux modes ». Pendant un quiz plein écran, la colonne de boutons ronds de droite est masquée pour ne plus recouvrir les boutons.
+- Rien n'est retiré, aucune donnée ne quitte l'appareil, aucun service payant ni intelligence artificielle : tout est local.
+- Tests : `node tests/v69.test.js` (57 vérifications : liens hostiles, graine, tirage identique quel que soit l'ordre, sprint, boîtes Leitner, médailles, diplôme, banque fixe) et, avec Playwright, `node tests/e2e/v69.e2e.js` (47 vérifications sur écran de téléphone : sprint au clavier et au toucher, défi entre deux navigateurs avec les mêmes questions, lien hostile, révision, fiches, médaille, diplôme PNG).
+
 ## ➕ Ajouter des questions ou un thème
 
 Un thème = un fichier `js/data/bank/NNN-nom.js` :
@@ -634,6 +648,8 @@ node tests/e2e/profil.e2e.js             # (facultatif, Playwright) photo de pro
 node tests/e2e/v66.e2e.js               # (facultatif, Playwright) Défi du jour, carnet, souvenirs de partie, soirée, carte de score
 node tests/v67.test.js                   # thèmes « logiciels », catalogue et recherche, entraînement, liens de partage
 node tests/e2e/v67.e2e.js               # (facultatif, Playwright) dock : QR code, menu Plus, grand écran, thèmes, entraînement, soirée
+node tests/v69.test.js                   # défi à un ami (liens, graine), sprint Vrai / Faux, révision espacée, médailles, diplôme, banque fixe
+node tests/e2e/v69.e2e.js               # (facultatif, Playwright) défi entre deux navigateurs, sprint, révision, fiches, médaille et diplôme PNG
 NODE_PATH=<dossier de jszip> node tests/formats.test.js   # PPTX, ODP, XLSX, ODS, EPUB, RTF, HTML, sous-titres, liens (fichiers réels de tests/fixtures)
 ```
 

@@ -39,7 +39,7 @@ function t(label, cond) { if (cond) ok++; else { bad++; console.log("ÉCHEC :", 
     await H.click("#v66DailyBtn"); await H.waitForTimeout(200);
     t("défi : la fenêtre s'ouvre avec la date du jour en français et le bouton Commencer", await H.locator("#v66DailyModal.show").count() === 1 && /\d{4}/.test(await H.textContent("#v66DailyModal h2 + p")) && await shown("#v66Start"));
     await H.screenshot({ path: "/tmp/shots/v66-daily-intro.png" });
-    const expected = await ev(`QV66.dailySet(QUESTIONS, QV66.dayKey())`);
+    const expected = await ev(`QV66.dailySet(V66.pool(), QV66.dayKey())`);
     t("(préparation) 10 questions attendues, difficulté croissante", expected.length === 10 && expected[0].difficulty === "facile" && expected[9].difficulty === "impossible");
     await H.click("#v66Start"); await H.waitForTimeout(250);
     const seen = [], wrongPicks = [7, 8];
