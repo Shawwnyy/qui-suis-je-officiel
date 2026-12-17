@@ -50,6 +50,6 @@ t("tout thème « logiciels » permet l'entraînement complet de 10 questions, s
 const night = D.addToNight(null, "123456", [{ name: "Ana", score: 100 }, { name: "Bob", score: 300 }]);
 t("soirée : visible seulement dans la salle concernée", V.nightRows(night, "123456", D.nightRanking).rows[0].name === "Bob" && V.nightRows(night, "999999", D.nightRanking) === null && V.nightRows(null, "1", D.nightRanking) === null && V.nightRows("x", "1", D.nightRanking) === null && V.nightRows({ room: "1", games: 0, rows: {} }, "1", D.nightRanking) === null);
 t("lien de partage : seulement en http(s), sans paramètre", V.shareLink({ protocol: "https:", origin: "https://shawwnyy.github.io", pathname: "/qui-suis-je-officiel/" }) === "https://shawwnyy.github.io/qui-suis-je-officiel/" && V.shareLink({ protocol: "file:", origin: "null", pathname: "/x/index.html" }) === "" && V.shareLink(null) === "");
-t("nouveautés : V69, V68, V67, V66 et V65 décrites", V.NEWS.map(n => n.v).join() === "V69,V68,V67,V66,V65" && V.NEWS.every(n => n.l.length >= 3));
+t("nouveautés : V70, V69, V68, V67, V66 et V65 décrites", V.NEWS.map(n => n.v).join() === "V70,V69,V68,V67,V66,V65" && V.NEWS.every(n => n.l.length >= 3));
 console.log("V67 : " + ok + " OK, " + ko + " échec(s)");
 process.exitCode = ko ? 1 : 0;

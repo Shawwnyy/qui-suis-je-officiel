@@ -47,3 +47,19 @@
 /* pendant un quiz plein écran (défi du jour, défi ami, sprint, révision, fiches, médailles) : la colonne de boutons ronds ne masque plus les boutons de la fenêtre */
 html:has(.modal.show .v66-daily) #dock,
 html:has(.modal.show .v66-daily) #v231QuickNav { display: none !important; }
+
+/* 🎓 certifications */
+.v69-cert{margin-top:10px;text-align:center}.v69-certline{margin:0 0 6px;font-size:17px;font-weight:800;color:#c4b5fd}
+.v69-ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0}
+.v69-ladder span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);opacity:.45;min-width:0}
+.v69-ladder span.on{opacity:1;background:linear-gradient(160deg,rgba(124,58,237,.35),rgba(219,39,119,.25));border-color:rgba(196,181,253,.7)}
+.v69-ladder span.new{box-shadow:0 0 0 2px #fde68a,0 0 18px rgba(253,230,138,.55);animation:v69pop .6s ease-out}
+.v69-ladder i{font-style:normal;font-size:22px;line-height:1.1}.v69-ladder b{font-size:12px}.v69-ladder small{font-size:9.5px;font-weight:700;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+@keyframes v69pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.v69-grade{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(219,39,119,.22));border:1px solid rgba(196,181,253,.45);text-align:left;margin-top:8px}
+.v69-gi{font-size:40px;line-height:1}.v69-grade b{display:block;font-size:20px}.v69-grade small{display:block;opacity:.85;font-size:12.5px;margin-top:2px}
+.v69-lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0 4px}
+.v69-lvls div{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.06);min-width:0}
+.v69-lvls span{font-size:22px}.v69-lvls b{font-size:17px}.v69-lvls small{font-size:9.5px;font-weight:700;opacity:.8;text-align:center;overflow-wrap:anywhere}
+.v69-pips{letter-spacing:1px;color:#fde68a}
+.v67-lv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(196,181,253,.2);color:#ddd6fe;vertical-align:middle}

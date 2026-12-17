@@ -10,6 +10,14 @@ Les chiffres de version « V… » sont ceux des fichiers du dépôt (`js/patche
 
 ## Mercredi 16 décembre 2026
 
+### 🎓 V70 — Certifications : de « Initié » à « Grand Maître »
+- **5 niveaux de certification par thème** selon le meilleur score à l'entraînement de 10 questions : **2/10 🌱 Initié, 4/10 📗 Apprenti, 6/10 🎯 Confirmé, 8/10 🎓 Expert, 10/10 👑 Grand Maître**. Un moins bon résultat ne fait jamais redescendre ; les anciens carnets sont repris (niveau déduit du meilleur score).
+- **🎖️ Grade global** (Débutant → Initié → Apprenti → Confirmé → Expert → Maître → Grand Maître → Légende vivante) d'après les niveaux de tous les thèmes, avec message « Nouveau grade ».
+- **Fin d'entraînement** : échelle des 5 niveaux, prochain niveau à viser, **📜 certificat** PNG (dès 2/10 ; « diplôme » dès 8/10) et bouton « 🎓 Partager ma certification ».
+- **🎓 Écran « Mes certifications »** : grade et progression, effectifs par niveau, parcours par thème, « Passer une certification » ; niveau affiché dans le catalogue des thèmes.
+- Nouveaux boutons « 🏋️ Entraînement » et « 🎓 Certifications » sur l'accueil et dans le menu 🧰 (les médailles restent).
+- Tests : `tests/v69.test.js` passe à 65 vérifications et `tests/e2e/v69.e2e.js` à 64.
+
 ### ⚔️ V69 — Défi à un ami, sprint Vrai/Faux, révision espacée, fiches, médailles et diplôme
 - **⚔️ Défi à un ami par lien ou QR code** (sans serveur ni compte) : les mêmes 10 questions pour les deux joueurs, score à battre, verdict (victoire, défaite, égalité) et lien de revanche. Prénom nettoyé, score borné, somme de contrôle : un lien hostile ou périmé est sans effet.
 - **⚡ Sprint Vrai / Faux** de 60 s (clavier, balayage tactile ou boutons), combo, rang, record, liste des erreurs corrigées, partage du score.

@@ -122,16 +122,41 @@ var QV69 = (function () {
   /* ------------------------------------------------------------------ 🥇 médailles et 🎓 diplôme --------------- */
   var MEDAL_ICON = ["", "🥉", "🥈", "🥇"], MEDAL_NAME = ["", "bronze", "argent", "or"];
   function medalRank(correct, total) { if (!(total >= 5)) return 0; var r = correct / total; return r >= 1 ? 3 : r >= 0.8 ? 2 : r >= 0.5 ? 1 : 0; }
+  /* 🎓 certifications : 5 niveaux par thème, à 2, 4, 6, 8 et 10 bonnes réponses sur 10 (au moins 5 questions jouées) */
+  var CERT = [
+    { lv: 0, icon: "⬜", name: "Pas encore certifié", need: 0 }, { lv: 1, icon: "🌱", name: "Initié", need: 2 }, { lv: 2, icon: "📗", name: "Apprenti", need: 4 },
+    { lv: 3, icon: "🎯", name: "Confirmé", need: 6 }, { lv: 4, icon: "🎓", name: "Expert", need: 8 }, { lv: 5, icon: "👑", name: "Grand Maître", need: 10 }
+  ];
+  function certLevel(correct, total) { total = Number(total) || 0; correct = Number(correct) || 0; if (total < 5 || correct <= 0) return 0; return Math.max(0, Math.min(5, Math.floor(Math.min(1, correct / total) * 5 + 1e-9))); }
+  /* grade global : 1 point par niveau de thème (au plus 5 par thème) */
+  var GRADES = [[0, "🔰", "Débutant"], [6, "🌱", "Initié"], [20, "📗", "Apprenti"], [50, "🎯", "Confirmé"], [100, "🎓", "Expert"], [200, "🏅", "Maître"], [400, "👑", "Grand Maître"], [800, "🌟", "Légende vivante"]];
+  function gradeFor(points) {
+    points = Math.max(0, Number(points) || 0); var i = 0; while (i + 1 < GRADES.length && points >= GRADES[i + 1][0]) i++;
+    var g = GRADES[i], n = GRADES[i + 1] || null;
+    return { idx: i, icon: g[1], name: g[2], min: g[0], next: n ? { icon: n[1], name: n[2], min: n[0] } : null, pct: n ? Math.round(100 * (points - g[0]) / (n[0] - g[0])) : 100 };
+  }
   function masteryClean(store) {
     var out = { themes: {} }; if (!store || typeof store !== "object" || !store.themes || typeof store.themes !== "object") return out;
-    Object.keys(store.themes).forEach(function (k) { var t = store.themes[k]; if (k.charAt(0) !== "~" || !t || typeof t !== "object") return; out.themes[k] = { n: String(t.n || k.slice(1)).slice(0, 120), m: int(t.m, 0, 3), best: int(t.best, 0, 999), tot: int(t.tot, 0, 999), plays: int(t.plays, 0, 99999), t: Number(t.t) || 0 }; });
+    Object.keys(store.themes).forEach(function (k) {
+      var t = store.themes[k]; if (k.charAt(0) !== "~" || !t || typeof t !== "object") return;
+      var best = int(t.best, 0, 999), tot = int(t.tot, 0, 999);
+      out.themes[k] = { n: String(t.n || k.slice(1)).slice(0, 120), m: int(t.m, 0, 3), best: best, tot: tot, plays: int(t.plays, 0, 99999), t: Number(t.t) || 0, lv: Math.max(int(t.lv, 0, 5), certLevel(best, tot)) };
+    });
     return out;
   }
   function masteryRecord(store, theme, correct, total, now) {
-    store = masteryClean(store); var k = "~" + theme, prev = store.themes[k] || { n: theme, m: 0, best: 0, tot: 0, plays: 0, t: 0 }, rank = medalRank(correct, total);
+    store = masteryClean(store); var k = "~" + theme, prev = store.themes[k] || { n: theme, m: 0, best: 0, tot: 0, plays: 0, t: 0, lv: 0 }, rank = medalRank(correct, total), run = certLevel(correct, total);
     var ratio = total ? correct / total : 0, pr = prev.tot ? prev.best / prev.tot : -1;
-    store.themes[k] = { n: theme, m: Math.max(prev.m, rank), best: ratio > pr ? correct : prev.best, tot: ratio > pr ? total : prev.tot, plays: prev.plays + 1, t: now };
-    return { store: store, rank: rank, isNew: rank > prev.m, top: store.themes[k].m };
+    store.themes[k] = { n: theme, m: Math.max(prev.m, rank), best: ratio > pr ? correct : prev.best, tot: ratio > pr ? total : prev.tot, plays: prev.plays + 1, t: now, lv: Math.max(prev.lv, run) };
+    return { store: store, rank: rank, isNew: rank > prev.m, top: store.themes[k].m, lv: store.themes[k].lv, run: run, prevLv: prev.lv, lvNew: run > prev.lv };
+  }
+  function certSummary(store, totalThemes) {
+    store = masteryClean(store); var c = [0, 0, 0, 0, 0, 0], pts = 0;
+    Object.keys(store.themes).forEach(function (k) { var l = store.themes[k].lv; c[l]++; pts += l; });
+    return { counts: c, points: pts, certified: c[1] + c[2] + c[3] + c[4] + c[5], masters: c[5], total: totalThemes || 0, max: 5 * (totalThemes || 0), grade: gradeFor(pts) };
+  }
+  function certText(label, correct, total, lv, url) {
+    return "🎓 Certification « " + CERT[lv].name + " » " + CERT[lv].icon + " — " + label + "\n🎯 " + correct + "/" + total + " sur « Qui suis-je ? » 🕵️\nEt toi, quel niveau ?" + (url ? "\n" + url : "");
   }
   function masterySummary(store, totalThemes) {
     store = masteryClean(store); var c = [0, 0, 0, 0];
@@ -140,14 +165,15 @@ var QV69 = (function () {
   }
   function diplomaOk(correct, total) { return total >= 5 && correct / total >= 0.8; }
   function mention(correct, total) { var r = total ? correct / total : 0; return r >= 1 ? "Félicitations du jury" : r >= 0.9 ? "Très bien" : "Bien"; }
-  function diplomaFile(theme) { return "diplome-" + String(theme).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) + ".png"; }
+  function diplomaFile(theme, kind) { return (kind === "certificat" ? "certificat-" : "diplome-") + String(theme).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) + ".png"; }
 
   var api = {
     hash32: hash32, shuffled: shuffled, newSeed: newSeed, checksum: checksum, cleanName: cleanName, defiLink: defiLink, parseDefi: parseDefi, compare: compare, defiText: defiText,
     SPRINT: SPRINT, sprintDeck: sprintDeck, sprintNew: sprintNew, sprintStep: sprintStep, sprintRecord: sprintRecord, sprintText: sprintText, rankOf: rankOf, RANKS: RANKS,
     BOX: BOX, MAXI: MAXI, revKey: revKey, revClean: revClean, revRecord: revRecord, revDue: revDue, revCounts: revCounts, revQuestions: revQuestions, revNext: revNext,
     MEDAL_ICON: MEDAL_ICON, MEDAL_NAME: MEDAL_NAME, medalRank: medalRank, masteryClean: masteryClean, masteryRecord: masteryRecord, masterySummary: masterySummary,
-    diplomaOk: diplomaOk, mention: mention, diplomaFile: diplomaFile
+    diplomaOk: diplomaOk, mention: mention, diplomaFile: diplomaFile,
+    CERT: CERT, GRADES: GRADES, certLevel: certLevel, gradeFor: gradeFor, certSummary: certSummary, certText: certText
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window === "undefined" || typeof document === "undefined") return api;
@@ -399,14 +425,30 @@ var QV69 = (function () {
 
   /* ---------------------------------------------------------------- 🥇 médailles et 🎓 diplôme ---------------- */
   function medalWord(r) { return ["", "de bronze", "d’argent", "d’or"][r] || ""; }
+  function ladder(lv, isNew) {
+    return '<div class="v69-ladder" role="list" aria-label="Niveaux de certification">' + CERT.slice(1).map(function (c) {
+      return '<span role="listitem" class="' + (lv >= c.lv ? "on" : "") + (isNew && lv === c.lv ? " new" : "") + '"><i>' + c.icon + "</i><b>" + c.need + "/10</b><small>" + c.name + "</small></span>";
+    }).join("") + "</div>";
+  }
   function themeOpts(t) {
     return { kind: "theme", theme: t.name, finish: function (r, info) {
+      var g0 = gradeFor(certSummary(load(K_MAS, null), 0).points);
       var res = masteryRecord(load(K_MAS, null), t.name, info.correct, info.total, Date.now()); save(K_MAS, res.store);
-      var html = "";
+      var g1 = gradeFor(certSummary(res.store, 0).points), html = "";
       if (res.rank) html += '<p class="v69-medal">' + MEDAL_ICON[res.rank] + " Médaille " + medalWord(res.rank) + (res.isNew ? " — nouvelle !" : "") + "</p>";
       if (res.isNew) toast(MEDAL_ICON[res.rank] + " Médaille " + medalWord(res.rank) + " : " + t.label);
-      if (diplomaOk(info.correct, info.total)) html += '<div class="v69-dip"><input id="v69DipName" type="text" maxlength="20" placeholder="Ton prénom" value="' + esc(profileName()) + '" aria-label="Ton prénom pour le diplôme"><button type="button" class="btn btn-secondary" id="v69DipBtn">🎓 Mon diplôme</button></div>';
-      return { html: html, bind: function (m) { var b = m.querySelector("#v69DipBtn"); if (b) b.addEventListener("click", function () { diploma(cleanName(m.querySelector("#v69DipName").value) || "Élève", t.label, info.correct, info.total); }); } };
+      if (info.total >= 5) {
+        var c = CERT[res.lv], nx = CERT[res.lv + 1];
+        html += '<div class="v69-cert"><p class="v69-certline">' + (res.lv ? "🎓 Certification : " + c.icon + " <b>" + c.name + "</b>" + (res.lvNew ? " — nouveau niveau !" : "") : "🎓 Pas encore certifié : il faut au moins 2/10") + "</p>" + ladder(res.lv, res.lvNew)
+          + '<p class="v69-hint">' + (nx ? "Prochain niveau : " + nx.icon + " " + nx.name + " dès " + nx.need + "/10." : "👑 Tu es Grand Maître de ce thème !") + (res.run < res.lv ? " (Ton meilleur résultat est conservé.)" : "") + "</p></div>";
+        if (res.lvNew) toast(c.icon + " Certification « " + c.name + " » : " + t.label);
+        if (g1.idx > g0.idx) { html += '<p class="v69-medal">🎖️ Nouveau grade : ' + g1.icon + " " + g1.name + " !</p>"; setTimeout(function () { toast("🎖️ Nouveau grade : " + g1.icon + " " + g1.name); }, 1800); }
+      }
+      var cur = res.run;
+      if (cur >= 1) html += '<div class="v69-dip"><input id="v69DipName" type="text" maxlength="20" placeholder="Ton prénom" value="' + esc(profileName()) + '" aria-label="Ton prénom pour le ' + (cur >= 4 ? "diplôme" : "certificat") + '"><button type="button" class="btn btn-secondary" id="v69DipBtn">' + (cur >= 4 ? "🎓 Mon diplôme" : "📜 Mon certificat") + "</button></div>";
+      var url = /^https?:/.test(base()) ? base() : "";
+      return { html: html, share: cur >= 1 ? certText(t.label, info.correct, info.total, cur, url) : undefined, shareLabel: cur >= 1 ? "🎓 Partager ma certification" : undefined,
+        bind: function (m) { var b = m.querySelector("#v69DipBtn"); if (b) b.addEventListener("click", function () { diploma(cleanName(m.querySelector("#v69DipName").value) || "Élève", t.label, info.correct, info.total); }); } };
     } };
   }
   var FONT = "system-ui,'Segoe UI',Roboto,Arial,sans-serif", SERIF = "Georgia,'Times New Roman',serif", EM = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji'";
@@ -416,25 +458,27 @@ var QV69 = (function () {
     var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#fffbeb"); g.addColorStop(1, "#f6e3b0"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = "#b8860b"; x.lineWidth = 14; x.strokeRect(38, 38, W - 76, H - 76); x.lineWidth = 3; x.strokeRect(64, 64, W - 128, H - 128);
     x.textAlign = "center"; x.fillStyle = "#b8860b"; x.font = "64px " + EM; ["🌟", "🌟"].forEach(function (s, i) { x.fillText(s, i ? W - 130 : 130, 150); });
-    x.fillStyle = "#5b3a06"; x.font = "bold 130px " + SERIF; x.fillText("DIPLÔME", W / 2, 270);
+    var lv = certLevel(o.correct, o.total), C = CERT[lv] || CERT[1], dip = lv >= 4;
+    x.fillStyle = "#5b3a06"; x.font = "bold 130px " + SERIF; x.fillText(dip ? "DIPLÔME" : "CERTIFICAT", W / 2, 270);
     x.font = "40px " + FONT; x.fillStyle = "#7c3aed"; x.fillText("Qui suis-je ? — le quiz qui apprend", W / 2, 335);
     x.fillStyle = "#6b4a14"; x.font = "italic 44px " + SERIF; x.fillText("décerné à", W / 2, 440);
     x.fillStyle = "#1b1040"; fit(x, o.name, 1200, 120, "bold", SERIF); x.fillText(o.name, W / 2, 560);
     x.strokeStyle = "#b8860b"; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - 480, 590); x.lineTo(W / 2 + 480, 590); x.stroke();
-    x.fillStyle = "#6b4a14"; x.font = "italic 44px " + SERIF; x.fillText("pour avoir réussi le thème", W / 2, 670);
-    x.fillStyle = "#5b3a06"; fit(x, o.theme, 1300, 76, "bold", FONT); x.fillText(o.theme, W / 2, 770);
-    x.font = "110px " + EM; x.fillStyle = "#000"; x.fillText(MEDAL_ICON[medalRank(o.correct, o.total)] || "🏅", W / 2, 910);
-    x.fillStyle = "#1b1040"; x.font = "bold 54px " + FONT; x.fillText(o.correct + " / " + o.total + " — " + mention(o.correct, o.total), W / 2, 990);
-    x.fillStyle = "#6b4a14"; x.font = "30px " + FONT; x.fillText("Fait le " + o.date + (o.site ? " · " + o.site : ""), W / 2, 1050);
+    x.fillStyle = "#6b4a14"; x.font = "italic 44px " + SERIF; x.fillText(dip ? "pour avoir réussi le thème" : "pour sa certification sur le thème", W / 2, 655);
+    x.fillStyle = "#5b3a06"; fit(x, o.theme, 1300, 76, "bold", FONT); x.fillText(o.theme, W / 2, 748);
+    x.font = "100px " + EM; x.fillStyle = "#000"; x.fillText(C.icon, W / 2, 868);
+    x.fillStyle = "#1b1040"; fit(x, "Certification : " + C.name, 1300, 54, "bold", FONT); x.fillText("Certification : " + C.name, W / 2, 946);
+    x.font = "bold 36px " + FONT; x.fillStyle = "#4a3a6a"; x.fillText(o.correct + " / " + o.total + (dip ? " — " + mention(o.correct, o.total) : ""), W / 2, 1001);
+    x.fillStyle = "#6b4a14"; x.font = "28px " + FONT; x.fillText("Fait le " + o.date + (o.site ? " · " + o.site : ""), W / 2, 1044);
   }
   function diploma(name, theme, correct, total) {
     var c = document.createElement("canvas"), date = window.QV66 ? window.QV66.longDate(window.QV66.dayKey()) : "", site = base().replace(/^https?:\/\//, "");
     drawDiploma(c, { name: name, theme: theme, correct: correct, total: total, date: date, site: /^https?:/.test(base()) ? site : "" });
     c.toBlob(async function (blob) {
       if (!blob) { toast("Impossible de créer le diplôme."); return; }
-      var file, fname = diplomaFile(theme); try { file = new File([blob], fname, { type: "image/png" }); } catch (e) { file = null; }
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Mon diplôme Qui suis-je ?", text: "Diplôme : " + theme }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("🎓 Diplôme enregistré dans tes téléchargements.");
+      var file, kind = certLevel(correct, total) >= 4 ? "diplome" : "certificat", fname = diplomaFile(theme, kind); try { file = new File([blob], fname, { type: "image/png" }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Mon " + kind + " Qui suis-je ?", text: (kind === "diplome" ? "Diplôme : " : "Certificat : ") + theme }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast(kind === "diplome" ? "🎓 Diplôme enregistré dans tes téléchargements." : "📜 Certificat enregistré dans tes téléchargements.");
     }, "image/png");
   }
   function openMedals() {
@@ -453,6 +497,31 @@ var QV69 = (function () {
     });
   }
 
+  /* ---------------------------------------------------------------- 🎓 mes certifications ------------------------ */
+  function certLookup() { var st = masteryClean(load(K_MAS, null)); return function (name) { var t = st.themes["~" + name]; return t ? t.lv : 0; }; }
+  function pips(lv) { var o = ""; for (var i = 1; i <= 5; i++) o += i <= lv ? "●" : "○"; return o; }
+  function pickCertTheme(themes, st) {
+    var lvOf = function (t) { var x = st.themes["~" + t.name]; return x ? x.lv : 0; }, can = themes.filter(function (t) { return t.playable >= 10; });
+    var fresh = can.filter(function (t) { return lvOf(t) === 0; }), going = can.filter(function (t) { var l = lvOf(t); return l >= 1 && l < 5; });
+    var pool = going.length && (!fresh.length || rnd() < 0.6) ? going : fresh.length ? fresh : going.length ? going : can;
+    return pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
+  }
+  function openCerts() {
+    closeMenu(); var themes = window.QV67 ? window.QV67.themes(allQ(), ok) : [], st = masteryClean(load(K_MAS, null)), sum = certSummary(st, themes.length), g = sum.grade;
+    var rows = Object.keys(st.themes).map(function (k) { return st.themes[k]; }).filter(function (t) { return t.lv > 0; }).sort(function (a, b) { return b.lv - a.lv || b.plays - a.plays || cmp(a.n, b.n); }).slice(0, 40);
+    var legend = CERT.slice(1).map(function (c) { return c.need + "/10 " + c.icon + " " + c.name; }).join(" · ");
+    shell("v69CertModal", "Mes certifications", "<h2>🎓 Mes certifications</h2><p class=\"subtitle\">Chaque thème a 5 niveaux. Entraîne-toi sur 10 questions : <b>" + legend + "</b>.</p>"
+      + '<div class="v69-grade"><span class="v69-gi">' + g.icon + '</span><div><b>' + g.name + "</b><small>" + sum.points + " point" + (sum.points > 1 ? "s" : "") + (g.next ? " · prochain grade : " + g.next.icon + " " + g.next.name + " à " + g.next.min + " points" : " · grade maximum !") + '</small></div></div><div class="v66-xp"><div class="v66-xp-bar"><i style="width:' + g.pct + '%"></i></div></div>'
+      + '<div class="v69-lvls">' + CERT.slice(1).map(function (c) { return "<div><span>" + c.icon + "</span><b>" + sum.counts[c.lv] + "</b><small>" + c.name + "</small></div>"; }).join("") + "</div>"
+      + '<p class="v69-hint">' + sum.certified + " / " + themes.length + " thèmes certifiés · " + sum.masters + " Grand Maître" + (sum.masters > 1 ? "s" : "") + "</p>"
+      + (rows.length ? '<ul class="v69-medals">' + rows.map(function (t) { return "<li><span>" + CERT[t.lv].icon + "</span><b>" + esc(labelOf(t.n)) + '</b><em class="v69-pips" title="' + CERT[t.lv].name + '">' + pips(t.lv) + " " + t.best + "/" + t.tot + "</em></li>"; }).join("") + "</ul>" : '<p class="subtitle">Aucune certification pour l’instant : choisis un thème et réussis au moins 2 questions sur 10.</p>')
+      + actions([["v69CertGo", "🎯 Passer une certification", "btn-primary"], ["v69CertTrain", "🏋️ Choisir un thème"], ["v69CertMedals", "🗺️ Mes médailles"], ["v69CertX", "Fermer"]]));
+    onClick("v69CertX", function () { closeModal("v69CertModal"); });
+    onClick("v69CertMedals", function () { closeModal("v69CertModal"); openMedals(); });
+    onClick("v69CertTrain", function () { closeModal("v69CertModal"); if (window.V67) window.V67.open("themes"); });
+    onClick("v69CertGo", function () { var t = pickCertTheme(themes, st); if (!t || !window.V67) return; closeModal("v69CertModal"); window.V67.train(t); });
+  }
+
   /* ---------------------------------------------------------------- accueil, clavier, branchements ------------- */
   function refreshHome() {
     var r = $("v69BtnRev"); if (!r) return; var c = counts();
@@ -462,22 +531,23 @@ var QV69 = (function () {
     var home = $("homeScreen"); if (!home || !home.classList.contains("active")) return; if ($("v69HomeRow")) { refreshHome(); return; }
     var anchor = $("v67HomeMenu") || $("v66HomeRow") || home.querySelector(".home-grid"); if (!anchor || !anchor.parentNode) return;
     var row = mk("div", "v66-home-row v69-home-row"); row.id = "v69HomeRow";
-    row.innerHTML = '<button type="button" class="btn btn-secondary" id="v69BtnSprint">⚡ Sprint Vrai/Faux</button><button type="button" class="btn btn-secondary" id="v69BtnDefi">⚔️ Défier un ami</button><button type="button" class="btn btn-secondary" id="v69BtnRev"></button><button type="button" class="btn btn-secondary" id="v69BtnCards">🃏 Fiches</button>';
+    row.innerHTML = '<button type="button" class="btn btn-secondary" id="v69BtnSprint">⚡ Sprint Vrai/Faux</button><button type="button" class="btn btn-secondary" id="v69BtnDefi">⚔️ Défier un ami</button><button type="button" class="btn btn-secondary" id="v69BtnRev"></button><button type="button" class="btn btn-secondary" id="v69BtnCards">🃏 Fiches</button><button type="button" class="btn btn-secondary" id="v69BtnTrain">🏋️ Entraînement</button><button type="button" class="btn btn-secondary" id="v69BtnCert">🎓 Certifications</button>';
     anchor.parentNode.insertBefore(row, anchor.nextSibling);
     onClick("v69BtnSprint", openSprint); onClick("v69BtnDefi", function () { openDefi(null); }); onClick("v69BtnRev", openReview); onClick("v69BtnCards", randomCards);
+    onClick("v69BtnTrain", function () { if (window.V67) window.V67.open("themes"); }); onClick("v69BtnCert", openCerts);
     refreshHome();
   }
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (SP && SP.running) return;
-    ["v69DefiModal", "v69SprintModal", "v69RevModal", "v69MedalModal"].forEach(closeModal);
+    ["v69DefiModal", "v69SprintModal", "v69RevModal", "v69MedalModal", "v69CertModal"].forEach(closeModal);
   });
   try { var baseScreen = showScreen; showScreen = function (id) { var r = baseScreen.apply(this, arguments); if (id === "homeScreen") setTimeout(mountHome, 80); return r; }; } catch (e) {}
   setInterval(function () { try { mountHome(); } catch (e) {} }, 1500);
   mountHome(); bootDefiLink();
 
   window.V69 = {
-    openDefi: openDefi, openSprint: openSprint, openReview: openReview, cards: function (t) { openCards(t); }, randomCards: randomCards, openMedals: openMedals, themeOpts: themeOpts, counts: counts,
+    openDefi: openDefi, openSprint: openSprint, openReview: openReview, cards: function (t) { openCards(t); }, randomCards: randomCards, openMedals: openMedals, openCerts: openCerts, certLookup: certLookup, themeOpts: themeOpts, counts: counts,
     setBase: function (b) { window.__v69Base = b; },
     sprintInfo: function () { return SP ? { running: SP.running, truth: SP.deck[SP.i] ? SP.deck[SP.i].truth : null, score: SP.st.score, combo: SP.st.combo, i: SP.i } : null; },
     sprintExpire: function () { if (SP && SP.running) SP.deadline = Date.now() - 1; }

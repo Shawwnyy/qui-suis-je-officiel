@@ -32,11 +32,11 @@ function t(label, cond) { if (cond) ok++; else { bad++; console.log("ÉCHEC :", 
 
     /* ---------- accueil et menu ---------- */
     await H.waitForSelector("#v69HomeRow", { timeout: 5000 });
-    t("accueil : 4 boutons (sprint, défi, révision, fiches) bien visibles et dans l'écran", ["#v69BtnSprint", "#v69BtnDefi", "#v69BtnRev", "#v69BtnCards"].every(s => true) && (await H.locator("#v69HomeRow .btn").count()) === 4 && await shown(H, "#v69BtnSprint") && await shown(H, "#v69BtnCards") && (await overflow(H)) <= 0);
+    t("accueil : 6 boutons (sprint, défi, révision, fiches, entraînement, certifications) bien visibles et dans l'écran", (await H.locator("#v69HomeRow .btn").count()) === 6 && await shown(H, "#v69BtnTrain") && await shown(H, "#v69BtnCert") && await shown(H, "#v69BtnSprint") && await shown(H, "#v69BtnCards") && (await overflow(H)) <= 0);
     await H.screenshot({ path: "/tmp/shots/v69-home.png" });
     await H.click("#dockMore"); await H.waitForTimeout(250);
     const menu = await H.textContent("#v67Body");
-    t("menu : section « Nouveaux modes » avec sprint, défi, révision, fiches, médailles", ["Nouveaux modes", "Sprint Vrai / Faux", "Défier un ami", "Révision espacée", "Fiches de révision", "Mes médailles"].every(x => menu.includes(x)));
+    t("menu : section « Nouveaux modes » avec sprint, défi, révision, fiches, médailles", ["Nouveaux modes", "Sprint Vrai / Faux", "Défier un ami", "Révision espacée", "Fiches de révision", "Mode entraînement", "Certifications", "Mes médailles"].every(x => menu.includes(x)));
     await H.keyboard.press("Escape"); await H.waitForTimeout(100);
 
     /* ---------- ⚡ sprint Vrai/Faux ---------- */
@@ -125,6 +125,7 @@ const goodOf = () => H.evaluate(() => { const q = document.querySelector("#v69Ca
     await playAll(H, 10, false);
     const endT = await H.textContent("#v66DailyModal");
     t("entraînement 10/10 : médaille d'or nouvelle, diplôme proposé avec le prénom à saisir", /10\/10/.test(endT) && /Médaille d’or — nouvelle/.test(endT) && await shown(H, "#v69DipBtn") && await shown(H, "#v69DipName"));
+    t("entraînement 10/10 : certification « Grand Maître » nouvelle, échelle des 5 niveaux tous allumés, partage dédié", /Certification : 👑 Grand Maître — nouveau niveau/.test(endT) && (await H.locator(".v69-ladder span").count()) === 5 && (await H.locator(".v69-ladder span.on").count()) === 5 && /Tu es Grand Maître de ce thème/.test(endT) && /Partager ma certification/.test(await H.textContent("#v66Share")) && /Diplôme|diplôme/.test(await H.textContent("#v69DipBtn")));
     await H.screenshot({ path: "/tmp/shots/v69-medaille.png" });
     await H.fill("#v69DipName", "Léo");
     const [dl] = await Promise.all([H.waitForEvent("download", { timeout: 8000 }), H.click("#v69DipBtn")]);
@@ -141,6 +142,54 @@ const goodOf = () => H.evaluate(() => { const q = document.querySelector("#v69Ca
     await H.click("#v69MedalGo"); await H.waitForTimeout(300);
     t("« Viser une nouvelle médaille » : lance un entraînement sur un thème sans médaille", await shown(H, "#v66DailyModal") && /Question 1\/10 · entraînement/.test(await H.textContent("#v66DailyModal .v66-qhead")) && !/Wireshark/.test(await H.textContent("#v66DailyModal .v66-chip")));
     await H.click("#v66Quit"); await H.waitForTimeout(250); await H.evaluate(() => document.querySelectorAll(".modal.show").forEach(m => m.classList.remove("show")));
+
+    /* ---------- 🎓 certifications : 4/10 = Apprenti, certificat, grade, écran dédié ---------- */
+    const playMix = async (p, nRight) => { for (let i = 0; i < 10; i++) await answer(p, i < nRight); await p.waitForTimeout(250); };
+    await H.click("#v69BtnTrain"); await H.waitForTimeout(250);
+    t("accueil : « Entraînement » ouvre le catalogue des thèmes avec le niveau de certification de Wireshark", await shown(H, ".v67-search") && !!(await H.locator("#v67Body .v67-lv").count() >= 0));
+    await H.fill(".v67-search", "wireshark"); await H.waitForTimeout(150);
+    t("catalogue : le thème Wireshark affiche « 👑 Grand Maître »", /👑 Grand Maître/.test(await H.textContent("#v67Body .v67-theme")));
+    await H.fill(".v67-search", "powerpoint"); await H.waitForTimeout(150);
+    t("catalogue : un thème sans certification n'affiche aucun niveau", (await H.locator("#v67Body .v67-lv").count()) === 0);
+    await H.locator("#v67Body .v67-theme button").first().click(); await H.waitForTimeout(300);
+    await playMix(H, 4);
+    const endC = await H.textContent("#v66DailyModal");
+    t("4/10 : certification « Apprenti » nouvelle, 2 niveaux allumés, prochain niveau Confirmé dès 6/10, pas de médaille", /Certification : 📗 Apprenti — nouveau niveau/.test(endC) && (await H.locator(".v69-ladder span.on").count()) === 2 && /Prochain niveau : 🎯 Confirmé dès 6\/10/.test(endC) && !/Médaille/.test(endC));
+    t("4/10 : le grade global passe à « Initié » (message de nouveau grade)", /Nouveau grade : 🌱 Initié/.test(endC));
+    t("4/10 : bouton « Mon certificat » (pas encore un diplôme)", /Mon certificat/.test(await H.textContent("#v69DipBtn")) && /Partager ma certification/.test(await H.textContent("#v66Share")));
+    await H.screenshot({ path: "/tmp/shots/v69-certif-fin.png" });
+    await H.fill("#v69DipName", "Léo");
+    const [dl2] = await Promise.all([H.waitForEvent("download", { timeout: 8000 }), H.click("#v69DipBtn")]);
+    const buf2 = fs.readFileSync(await dl2.path());
+    t("certificat : fichier PNG « certificat-powerpoint-et-presentations.png » de 1600 × 1131 pixels", dl2.suggestedFilename() === "certificat-powerpoint-et-presentations.png" && buf2.slice(1, 4).toString() === "PNG" && buf2.readUInt32BE(16) === 1600 && buf2.readUInt32BE(20) === 1131);
+    fs.copyFileSync(await dl2.path(), "/tmp/shots/v69-certificat.png");
+    await H.click("#v66Share"); await H.waitForTimeout(150);
+    t("partage : texte « Certification « Apprenti » » avec le thème et le score", (await clip(H)).some(x => /Certification « Apprenti » 📗/.test(x) && /PowerPoint/.test(x) && /4\/10/.test(x)));
+    await H.click("#v66Close"); await H.waitForTimeout(150);
+    const mas2 = await store(H, "quizV69Mastery");
+    t("niveaux mémorisés : Wireshark 5, PowerPoint 2", Object.values(mas2.themes).some(x => /Wireshark/.test(x.n) && x.lv === 5) && Object.values(mas2.themes).some(x => /PowerPoint/.test(x.n) && x.lv === 2));
+    /* un moins bon résultat ne fait pas redescendre */
+    await H.click("#dockMore"); await H.locator(".v67-tile", { hasText: "Mode entraînement" }).click(); await H.waitForTimeout(250);
+    await H.fill(".v67-search", "powerpoint"); await H.waitForTimeout(150);
+    t("catalogue : PowerPoint affiche « 📗 Apprenti »", /📗 Apprenti/.test(await H.textContent("#v67Body .v67-theme")));
+    await H.locator("#v67Body .v67-theme button").first().click(); await H.waitForTimeout(300);
+    await playMix(H, 1);
+    const endLow = await H.textContent("#v66DailyModal");
+    t("1/10 après un 4/10 : le niveau Apprenti est conservé, aucun message de nouveau niveau", /Certification : 📗 Apprenti/.test(endLow) && !/nouveau niveau/.test(endLow) && /meilleur résultat est conservé/.test(endLow) && !(await shown(H, "#v69DipBtn")));
+    await H.click("#v66Close"); await H.waitForTimeout(150);
+    await H.click("#v69BtnCert"); await H.waitForTimeout(300);
+    const cTxt = await H.textContent("#v69CertModal");
+    t("écran « Mes certifications » : légende 2/10 → 10/10, grade Initié, 7 points, 2 thèmes certifiés dont 1 Grand Maître", /2\/10 🌱 Initié/.test(cTxt) && /10\/10 👑 Grand Maître/.test(cTxt) && /Initié/.test(await H.textContent(".v69-grade b")) && /7 points/.test(cTxt) && /2 \/ 24\d thèmes certifiés · 1 Grand Maître/.test(cTxt) && (await H.locator("#v69CertModal .v69-medals li").count()) === 2 && (await H.locator("#v69CertModal .v69-lvls div").count()) === 5);
+    t("écran « Mes certifications » : Wireshark (●●●●●) puis PowerPoint (●●○○○) avec leur meilleur score", /Wireshark/.test(await H.locator("#v69CertModal .v69-medals li").nth(0).textContent()) && /●●●●●\s*10\/10/.test(await H.locator("#v69CertModal .v69-medals li").nth(0).textContent()) && /●●○○○\s*4\/10/.test(await H.locator("#v69CertModal .v69-medals li").nth(1).textContent()) && (await overflow(H)) <= 0);
+    await H.screenshot({ path: "/tmp/shots/v69-certifs.png" });
+    await H.click("#v69CertGo"); await H.waitForTimeout(300);
+    t("« Passer une certification » : lance un entraînement de 10 questions", await shown(H, "#v66DailyModal") && /Question 1\/10 · entraînement/.test(await H.textContent("#v66DailyModal .v66-qhead")));
+    await H.click("#v66Quit"); await H.waitForTimeout(250); await H.evaluate(() => document.querySelectorAll(".modal.show").forEach(m => m.classList.remove("show")));
+    await H.click("#dockMore"); await H.locator(".v67-tile", { hasText: "Certifications" }).click(); await H.waitForTimeout(250);
+    t("menu 🧰 → « Certifications » ouvre le même écran", await shown(H, "#v69CertModal"));
+    await H.click("#v69CertMedals"); await H.waitForTimeout(250);
+    t("depuis les certifications : accès à « Mes médailles »", await shown(H, "#v69MedalModal") && !(await shown(H, "#v69CertModal")));
+    await H.click("#v69MedalX"); await H.waitForTimeout(150);
 
     /* ---------- ⚔️ défi à un ami : deux navigateurs ---------- */
     await H.evaluate(() => V69.setBase("https://exemple.github.io/jeu/"));

@@ -52,6 +52,7 @@ var QV67 = (function () {
   }
   function shareLink(loc) { var o = loc || {}; if (!/^https?:$/.test(o.protocol || "")) return ""; return String(o.origin || "") + String(o.pathname || ""); }
   var NEWS = [
+    { v: "V70", t: "Certifications", l: ["🎓 5 niveaux par thème : 2/10 Initié, 4/10 Apprenti, 6/10 Confirmé, 8/10 Expert, 10/10 Grand Maître", "🎖️ Grade global de Débutant à Légende vivante, selon tes certifications", "📜 Certificat (ou diplôme dès 8/10) à télécharger ou partager", "🏋️ Mode entraînement : niveau de chaque thème visible dans le catalogue"] },
     { v: "V69", t: "Nouveaux modes", l: ["⚡ Sprint Vrai/Faux de 60 secondes avec combos et record", "⚔️ Défier un ami par lien ou QR : mêmes 10 questions, score à battre", "🧠 Révision espacée : tes erreurs reviennent après 1, 3, 7 puis 21 jours", "🃏 Fiches de révision, 🥇 médailles par thème et 🎓 diplôme à partager"] },
     { v: "V68", t: "Menus lisibles", l: ["🧰 Menu en gros boutons nommés : QR, réglages, chat, stats, thème au hasard, copier le code…", "📱 QR code visible directement dans la salle d’attente", "🏷️ Étiquettes sur les boutons de la colonne de droite", "🖥️ Colonne de droite adaptée aux écrans courts"] },
     { v: "V67", t: "Menus de droite", l: ["📱 QR code pour rejoindre la salle (menu 📱 et dans « Ma salle »)", "🧰 Menu « Plus » : défi du jour, carnet, soirée, thèmes, plein écran", "📚 Catalogue des thèmes avec recherche et entraînement solo", "🆕 11 thèmes de questions sur les logiciels : Wireshark, Excel, PowerPoint, Canva, YouTube, Word, Photoshop & co, cybersécurité, Windows/Mac/Linux, Google & Microsoft 365"] },
@@ -143,6 +144,8 @@ var QV67 = (function () {
         tile("⚔️", "Défier un ami", function () { close(); V.openDefi(null); }),
         tile("🧠", due ? "Réviser (" + due + ")" : "Révision espacée", function () { close(); V.openReview(); }),
         tile("🃏", "Fiches de révision", function () { close(); V.randomCards(); }),
+        tile("🏋️", "Mode entraînement", function () { S.query = ""; open("themes"); }),
+        tile("🎓", "Certifications", function () { close(); V.openCerts(); }),
         tile("🗺️", "Mes médailles", function () { close(); V.openMedals(); })
       ]);
     }
@@ -270,7 +273,7 @@ var QV67 = (function () {
   function themeList() { if (!themeCache || themeCache.n !== allQuestions().length) themeCache = { n: allQuestions().length, list: themes(allQuestions(), eligible) }; return themeCache.list; }
   function paintThemes(body) {
     $("v67Title").textContent = "📚 Thèmes";
-    var list = themeList();
+    var list = themeList(), certOf = window.V69 && window.V69.certLookup ? window.V69.certLookup() : null, CI = ["", "🌱", "📗", "🎯", "🎓", "👑"], CN = ["", "Initié", "Apprenti", "Confirmé", "Expert", "Grand Maître"];
     var inp = mk("input", "v67-search"); inp.type = "search"; inp.placeholder = "Chercher un thème (excel, réseau, cuisine…)"; inp.value = S.query; inp.setAttribute("aria-label", "Chercher un thème");
     var info = mk("p", "v67-p v67-hint", ""), box = mk("div", "v67-themes");
     function render() {
@@ -279,7 +282,7 @@ var QV67 = (function () {
       if (!inp.value.trim()) res = res.filter(function (t) { return t.isNew; }).concat(res.filter(function (t) { return !t.isNew; }));
       info.textContent = inp.value.trim() ? res.length + " thème" + (res.length > 1 ? "s" : "") + " trouvé" + (res.length > 1 ? "s" : "") : list.length + " thèmes · " + allQuestions().length.toLocaleString("fr-FR") + " questions · 🆕 en premier";
       res.slice(0, 40).forEach(function (t) {
-        var row = mk("div", "v67-theme"), nm = mk("div", "v67-tn"); nm.appendChild(mk("b", "", t.name)); var sub = mk("small", "", t.total + " questions"); if (t.isNew) { var n = mk("span", "v67-new", "NOUVEAU"); nm.appendChild(n); } nm.appendChild(sub);
+        var row = mk("div", "v67-theme"), nm = mk("div", "v67-tn"); nm.appendChild(mk("b", "", t.name)); var sub = mk("small", "", t.total + " questions"); if (t.isNew) { var n = mk("span", "v67-new", "NOUVEAU"); nm.appendChild(n); } var lv = certOf ? certOf(t.name) : 0; if (lv > 0) { var lb = mk("span", "v67-lv", CI[lv] + " " + CN[lv]); lb.title = "Certification : " + CN[lv]; nm.appendChild(lb); } nm.appendChild(sub);
         row.appendChild(nm);
         if (t.playable >= 3) row.appendChild(btn("▶️", "v55-s", function () { train(t); }, "S’entraîner sur " + t.label));
         if (t.playable >= 5 && window.V69) row.appendChild(btn("🃏", "v55-s", function () { window.V69.cards(t); }, "Fiches de révision : " + t.label));
