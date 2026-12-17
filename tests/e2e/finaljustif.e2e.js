@@ -29,7 +29,7 @@ function t(label, cond) { if (cond) ok++; else { bad++; console.log("ÉCHEC :", 
     await H.evaluate(() => { setInterval(() => document.querySelectorAll(".modal.show").forEach(m => m.classList.remove("show")), 120); });
     const box = await H.evaluate(() => { const b = document.getElementById("v62Learn"); return { n: b.querySelectorAll(".v62l-item").length, ok: b.querySelectorAll(".v62l-item.ok").length, bad: b.querySelectorAll(".v62l-item.bad").length, head: b.querySelector("h3").textContent, score: b.querySelector(".v62l-score").textContent, prev: b.previousElementSibling && b.previousElementSibling.id, inCard: !!b.closest("#resultsScreen .card"), texts: [...b.querySelectorAll(".v62l-q")].map(e => e.textContent) }; });
     t("la carte « 📚 Justifications » est sur l'écran final, juste après le classement détaillé", /Justifications/.test(box.head) && box.prev === "finalScores" && box.inCard);
-    t("une ligne par question de la partie (5), dans l'ordre", box.n === 5 && asked.every((a, i) => box.texts[i] === a[2]));
+    t("une ligne par question de la partie (5), dans l'ordre", box.n === 5 && asked.every((a, i) => String(box.texts[i]).replace(/^[^\p{L}\p{N}]+/u, "") === String(a[2]).replace(/^[^\p{L}\p{N}]+/u, "")));  /* les questions en image affichent un 🖼️ devant le texte dans la liste */
     t("4 bonnes réponses et 1 fausse repérées", box.ok === 4 && box.bad === 1);
     t("le résumé annonce « 2 / 3 trouvées » et « 1 à revoir »", /4 \/ 5 trouvées/.test(box.score) && /1 à revoir/.test(box.score));
     /* la ligne fausse : ouverte, elle donne la bonne réponse, l'erreur, une phrase d'encouragement */

@@ -63,3 +63,15 @@ html:has(.modal.show .v66-daily) #v231QuickNav { display: none !important; }
 .v69-lvls span{font-size:22px}.v69-lvls b{font-size:17px}.v69-lvls small{font-size:9.5px;font-weight:700;opacity:.8;text-align:center;overflow-wrap:anywhere}
 .v69-pips{letter-spacing:1px;color:#fde68a}
 .v67-lv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(196,181,253,.2);color:#ddd6fe;vertical-align:middle}
+
+/* 🔢 longueur de l'entraînement, certification de la partie */
+.v69-len{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0;font-size:12.5px}
+.v69-len span{font-weight:800;opacity:.85;margin-right:2px}
+.v69-len button{min-width:34px;padding:6px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.v69-len button.on{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:rgba(255,255,255,.6)}
+.v69-ladder span.cap{opacity:.3}.v69-ladder span.cap.on{opacity:.3}
+.v69-dip1{grid-template-columns:1fr}
+.v69-fresh{color:#fde68a;font-weight:700}
+#v69GameCert .v69-ladder{margin:8px 0}
+.v69-certs li{grid-template-columns:auto 1fr auto auto}.v69-certs .v69-dl{margin:0;padding:6px 9px;min-width:36px}
+.v69-lbl1{display:grid;gap:4px;margin-top:10px;text-align:left;font-size:12.5px;font-weight:700}

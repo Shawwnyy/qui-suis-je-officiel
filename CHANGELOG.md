@@ -8,6 +8,16 @@ Les chiffres de version « V… » sont ceux des fichiers du dépôt (`js/patche
 
 ---
 
+## Jeudi 17 décembre 2026
+
+### 🏁 V71 — Certifications pour tous les thèmes, 5 à 50 questions, mini certificat de fin de partie
+- **🎓 Niveaux en pourcentage** (20 / 40 / 60 / 80 / 100 % = Initié → Grand Maître) pour **toute longueur** : 5, 10, 15, 20, 25, 30, 35, 40, 45, 50 questions ou « Toutes » les questions du thème ; Expert et Grand Maître à partir de 10 questions.
+- **🔢 Choix de la longueur de l'entraînement** (catalogue des thèmes et « Mes certifications »), mémorisé ; l'échelle de fin d'entraînement affiche le score à atteindre pour chaque niveau.
+- **📥 Mini certificat à la fin de chaque partie** : image PNG avec ton nom, le nombre de questions, **la date et l'heure**, ton niveau et **chaque thème joué avec son score et son niveau** ; bouton « Partager l'image » sur téléphone.
+- **Les parties comptent** : chaque thème joué au moins 5 fois dans une partie alimente sa certification (message « nouvelle certification »). La « question impossible » bonus n'est pas comptée.
+- **📜 Un certificat par thème** re-téléchargeable depuis « Mes certifications » avec le **thème, le score et la date du meilleur résultat**.
+- Tests : `tests/v69.test.js` (74), `tests/e2e/v71.e2e.js` (16 : entraînement de 15 et « Toutes », 5/5 sur 5 questions, vraie partie de 5 questions, mini certificat téléchargé).
+
 ## Mercredi 16 décembre 2026
 
 ### 🎓 V70 — Certifications : de « Initié » à « Grand Maître »

@@ -179,7 +179,7 @@ const goodOf = () => H.evaluate(() => { const q = document.querySelector("#v69Ca
     await H.click("#v66Close"); await H.waitForTimeout(150);
     await H.click("#v69BtnCert"); await H.waitForTimeout(300);
     const cTxt = await H.textContent("#v69CertModal");
-    t("écran « Mes certifications » : légende 2/10 → 10/10, grade Initié, 7 points, 2 thèmes certifiés dont 1 Grand Maître", /2\/10 🌱 Initié/.test(cTxt) && /10\/10 👑 Grand Maître/.test(cTxt) && /Initié/.test(await H.textContent(".v69-grade b")) && /7 points/.test(cTxt) && /2 \/ 24\d thèmes certifiés · 1 Grand Maître/.test(cTxt) && (await H.locator("#v69CertModal .v69-medals li").count()) === 2 && (await H.locator("#v69CertModal .v69-lvls div").count()) === 5);
+    t("écran « Mes certifications » : légende 20 % → 100 %, grade Initié, 7 points, 2 thèmes certifiés dont 1 Grand Maître", /20 % 🌱 Initié/.test(cTxt) && /100 % 👑 Grand Maître/.test(cTxt) && /Initié/.test(await H.textContent(".v69-grade b")) && /7 points/.test(cTxt) && /2 \/ 24\d thèmes certifiés · 1 Grand Maître/.test(cTxt) && (await H.locator("#v69CertModal .v69-medals li").count()) === 2 && (await H.locator("#v69CertModal .v69-lvls div").count()) === 5);
     t("écran « Mes certifications » : Wireshark (●●●●●) puis PowerPoint (●●○○○) avec leur meilleur score", /Wireshark/.test(await H.locator("#v69CertModal .v69-medals li").nth(0).textContent()) && /●●●●●\s*10\/10/.test(await H.locator("#v69CertModal .v69-medals li").nth(0).textContent()) && /●●○○○\s*4\/10/.test(await H.locator("#v69CertModal .v69-medals li").nth(1).textContent()) && (await overflow(H)) <= 0);
     await H.screenshot({ path: "/tmp/shots/v69-certifs.png" });
     await H.click("#v69CertGo"); await H.waitForTimeout(300);

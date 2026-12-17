@@ -101,7 +101,7 @@ function t(label, cond) { if (cond) ok++; else { bad++; console.log("ÉCHEC :", 
     const end = await H.textContent("#v66DailyModal");
     t("entraînement terminé : titre, nom du thème, « ne compte pas »", /Entraînement terminé/.test(end) && /Excel et tableurs/.test(end) && /ne compte pas/.test(end) && /\/10 ·/.test(end));
     await H.click("#v66Share"); await H.waitForTimeout(150);
-    t("partage de l'entraînement : texte avec le thème", /Entraînement « Excel et tableurs »/.test((await ev(`window.__clip.slice()`)).join("\n")));
+    t("partage de l'entraînement : texte avec le thème (ou, dès 20 % de bonnes réponses, la certification obtenue)", /Entraînement « Excel et tableurs »|Certification « [^»]+ » .{1,3} — .*Excel et tableurs/.test((await ev(`window.__clip.slice()`)).join("\n")));
     await H.click("#v66Close"); await H.waitForTimeout(150);
     t("entraînement : ni XP ni série enregistrés", (await ev(`localStorage.getItem('quizV66Carnet')`)) === null && (await ev(`localStorage.getItem('quizV66Daily')`)) === null);
 

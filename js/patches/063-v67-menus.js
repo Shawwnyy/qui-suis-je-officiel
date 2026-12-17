@@ -52,6 +52,7 @@ var QV67 = (function () {
   }
   function shareLink(loc) { var o = loc || {}; if (!/^https?:$/.test(o.protocol || "")) return ""; return String(o.origin || "") + String(o.pathname || ""); }
   var NEWS = [
+    { v: "V71", t: "Entraînement sur mesure", l: ["🔢 Entraîne-toi sur 5, 10, 15… 50 questions ou sur toutes celles du thème", "🎓 Certification calculée en % : valable pour toutes les longueurs et tous les thèmes", "🏁 Fin de partie : ta certification de la partie + 📥 mini certificat à télécharger", "🎖️ Les thèmes joués 5 fois ou plus dans une partie comptent aussi pour tes niveaux"] },
     { v: "V70", t: "Certifications", l: ["🎓 5 niveaux par thème : 2/10 Initié, 4/10 Apprenti, 6/10 Confirmé, 8/10 Expert, 10/10 Grand Maître", "🎖️ Grade global de Débutant à Légende vivante, selon tes certifications", "📜 Certificat (ou diplôme dès 8/10) à télécharger ou partager", "🏋️ Mode entraînement : niveau de chaque thème visible dans le catalogue"] },
     { v: "V69", t: "Nouveaux modes", l: ["⚡ Sprint Vrai/Faux de 60 secondes avec combos et record", "⚔️ Défier un ami par lien ou QR : mêmes 10 questions, score à battre", "🧠 Révision espacée : tes erreurs reviennent après 1, 3, 7 puis 21 jours", "🃏 Fiches de révision, 🥇 médailles par thème et 🎓 diplôme à partager"] },
     { v: "V68", t: "Menus lisibles", l: ["🧰 Menu en gros boutons nommés : QR, réglages, chat, stats, thème au hasard, copier le code…", "📱 QR code visible directement dans la salle d’attente", "🏷️ Étiquettes sur les boutons de la colonne de droite", "🖥️ Colonne de droite adaptée aux écrans courts"] },
@@ -292,11 +293,11 @@ var QV67 = (function () {
       if (!res.length) box.appendChild(mk("p", "v67-p", "Aucun thème ne correspond."));
     }
     inp.addEventListener("input", render);
-    body.appendChild(inp); body.appendChild(info); body.appendChild(box); render(); body.appendChild(back());
+    body.appendChild(inp); if (window.V69 && window.V69.lenPicker) body.appendChild(window.V69.lenPicker()); body.appendChild(info); body.appendChild(box); render(); body.appendChild(back());
     setTimeout(function () { try { if (!S.query) inp.focus(); } catch (e) {} }, 40);
   }
   function train(t) {
-    var set = practiceSet(allQuestions(), t.name, eligible, Math.random, 10);
+    var set = practiceSet(allQuestions(), t.name, eligible, Math.random, window.V69 && window.V69.trainCount ? window.V69.trainCount(t) : 10);
     if (set.length < 3 || !window.V66 || !window.V66.startSet) { toast("Pas assez de questions pour s’entraîner sur ce thème."); return; }
     close(); window.V66.startSet(set, t.label, window.V69 && window.V69.themeOpts ? window.V69.themeOpts(t) : null);
   }
